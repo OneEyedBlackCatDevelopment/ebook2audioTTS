@@ -1027,6 +1027,12 @@ def caps_words(t):
     lang = t.lang
     # Roman numerals are not converted: they are spelled like other capitals (the preparation of the
     # book writes them out where they are meant as numbers, see prepare_ebook.readme)
+    # a whole sentence in capitals (heading "LEKTÜRE FÜNF"): words, not letters; listed acronyms stay spelled
+    raw = "".join(text for done, text in t.pieces if done is None)
+    if len(re.findall(r"[A-ZÄÖÜ]{2,}", raw)) >= 2 and not re.search(r"[a-zäöüß]", raw):
+        acronyms = lists()["acronyms"] if lang == "de" else {}
+        t.sub(r"(?<![\w-])([A-ZÄÖÜ]{2,})(?![\wäöü])", lambda m, b, a: acronyms.get(m.group(1), m.group(1).capitalize()))
+        return
     t.sub(r"(?<![\w-])([A-ZÄÖÜ]{2,})(s?)(?![\wäöü])", lambda m, b, a: capitals(m, b, a, lang))
 
 
@@ -1177,6 +1183,9 @@ TESTS_DE = [
     ("Das ist z. B. wichtig.", "Das ist zum Beispiel wichtig."),
     ("Das ist z.B. wichtig.", "Das ist zum Beispiel wichtig."),
     ("Lies S. 23.", "Lies Seite dreiundzwanzig."),
+    ("LEKTÜRE VIER UND FÜNF", "Lektüre Vier Und Fünf"),
+    ("Lektüre FÜNF", "Lektüre Eff Üh Enn Eff"),
+    ("Was beinhaltet das? Beinhalten sie es?", "Was be-inhaltet das? be-inhalten sie es?"),
     ("Format A4 und B2, ein 3D-Film, speed x2.", "Format Ah vier und Beh zwei, ein drei Deh-Film, speed iks zwei."),
     ("Lies S. 206–217 und S. 1-111.", "Lies Seite zweihundertsechs bis zweihundertsiebzehn und Seite eins bis einhundertelf."),
     ("Geshe Chekawa Yeshe Dorje und Gyalwa Yang Gunpa.", "Gesche Tschekawa Jesche Dordsche und Gjalwa Jang Gunpa."),

@@ -361,6 +361,8 @@ dann erscheint der Link wieder.
 - 15.12.: Römische Zahlen werden nicht mehr umgewandelt, sondern buchstabiert (Henry VIII → Henry V I I I);
   das Ausschreiben macht die Vorarbeit (Prompt); hochgestellte Ordnungszahlen im Englischen (9^th → ninth); 24/7 und 50/50 ohne „Schrägstrich“; Brüche
   1/2 … 1/10 und ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ (ein Drittel, one third).
+- 16.12.: Ein ganzer Satz in Großbuchstaben (Überschrift „LEKTÜRE FÜNF“) wird als Wörter gelesen, nicht
+  buchstabiert; „beinhaltet“ → be-inhaltet. Prompt: „14. Jahrhundert“ und einzelne großgeschriebene Wörter ausschreiben.
 - 15.12.: Zahl an Buchstaben mit Leerzeichen (x2, B2, A4, MP3, 3D, 3I); Englisch: Uhrzeiten mit AM/PM und ohne,
   Bibelstellen mit Bereich, „90s“, „2500s“.
 - 15.12.: Videobilder ohne Fortschrittsbalken und Uhrzeit.

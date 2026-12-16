@@ -132,6 +132,12 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    - Numbers used as labels in the middle of a sentence: write them as a person would say them,
      "(1. Zettel: A; 2. Zettel: B etc.)" -> "(erster Zettel: A, zweiter Zettel: B und so weiter)".
      Leave headings and list numbers at the start of a paragraph as they are.
+   - Ordinal numbers with a dot before a noun, where the dot could be read as the end of a sentence:
+     write them out, "(14. Jahrhundert)" -> "(vierzehntes Jahrhundert)",
+     "im 14. Jahrhundert" -> "im vierzehnten Jahrhundert", "am 3. Mai" -> "am dritten Mai".
+   - Single words in capitals inside normal text, which the TTS would spell ("Lektüre FÜNF"):
+     write them in normal case ("Lektüre Fünf"). Real abbreviations (TV, NLP, USA) stay.
+     A whole line or sentence in capitals (a heading) can stay, it is read as words.
    - Scan and conversion errors: a lower-case l or an O instead of a digit ("l Runde" -> "1 Runde",
      "l0 Minuten" -> "10 Minuten"), leftover hyphens of line breaks inside a word
      ("gruppendyna-mische" -> "gruppendynamische"; keep real hyphens like "Team-Building").

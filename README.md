@@ -180,6 +180,7 @@ Warnungen (bei `--dry-run` und `--show-text` mit Beispiel, beim normalen Lauf ku
 | Adressen | ganze Adresse mit „Punkt“, „ät“, „Schrägstrich“ (ohne https://) |
 | Sonderzeichen | / \ # & * + ~ = § × ÷ ± < > ≈ → \|; „#3“ → Nummer drei; „~20“ → circa zwanzig; „Lehrer*innen“ → Lehrer innen; „und/oder“ → und oder |
 | Römische Zahlen | werden buchstabiert (Kurs XIII → Kurs Iks Ih Ih Ih); sinnvoll ausschreiben in der Vorarbeit (Prompt) |
+| Ziffer für Ziffer | ISBN (I S B N neun sieben acht, drei, …) und Telefonnummern mit „+“ (+43 676 1234567 → plus vier drei, sechs sieben sechs, …) |
 | Zahl an Buchstaben | bekommt ein Leerzeichen: „x2“ → x zwei, „B2“ → Beh zwei / B two, „A4“ → Ah vier, „MP3“, „3D“, „3I“ → three I (nicht in E-Mail- und Webadressen) |
 | Englische Bücher | „1st“, „March 3, 1998“, „1990s“, „90s“, „2500s“ → twenty-five hundreds, „3:30 p.m.“, „8:02AM“ / „8:02 AM“ → eight oh two A M, „2AM“, „8:30“ → eight thirty, „9:00“ → nine o'clock, „Genesis 3:16-17“ → three sixteen to seventeen, „$5“, „500 BC“ → B C, e.g., Mr., p. 23, 5 mi; fremde Schriften → deutsche Annäherung |
 
@@ -365,6 +366,8 @@ dann erscheint der Link wieder.
 - 15.12.: Römische Zahlen werden nicht mehr umgewandelt, sondern buchstabiert (Henry VIII → Henry V I I I);
   das Ausschreiben macht die Vorarbeit (Prompt); hochgestellte Ordnungszahlen im Englischen (9^th → ninth); 24/7 und 50/50 ohne „Schrägstrich“; Brüche
   1/2 … 1/10 und ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ (ein Drittel, one third).
+- 16.12.: ISBN und Telefonnummern mit „+“ werden Ziffer für Ziffer gelesen (plus vier drei sechs …);
+  „$150 million“ → one hundred and fifty million dollars; „9/11“ → nein ileven / nine eleven (Listen).
 - 16.12.: Fremdwortliste heißt jetzt `pronounce_hints_de.tsv` (vorher `fremdwoerter_de.tsv`).
 - 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,

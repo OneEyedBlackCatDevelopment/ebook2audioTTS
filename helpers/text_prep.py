@@ -684,6 +684,20 @@ FRACTIONS_EN = {2: "one half", 3: "one third", 4: "one quarter", 5: "one fifth",
 FRACTION_CHARS = {"½": 2, "⅓": 3, "¼": 4, "⅕": 5, "⅙": 6, "⅐": 7, "⅛": 8, "⅑": 9, "⅒": 10}
 
 
+def digit_strings(t):
+    """Numbers read digit by digit: ISBN 978-3-16-148410-0, phone numbers +43 676 1234567 (plus vier drei ...)."""
+    lang = t.lang
+
+    def digits(text):
+        groups = [g for g in re.split(r"[\s/().-]+", text) if g]
+        return ", ".join(" ".join(cardinal(d, lang, False) if d.isdigit() else spell(d, lang) for d in g)
+                         for g in groups)
+    t.sub(r"\bISBN(?:-1[03])?:?\s*((?:\d[\s-]?){9,12}[\dXx])\b",
+          lambda m, b, a: spell("ISBN", lang) + " " + digits(m.group(1)))
+    t.sub(r"(?<![\w+])\+\s?(\d{1,3}(?:[\s/().-]{0,3}\d){5,})",
+          lambda m, b, a: "plus " + digits(m.group(1)))
+
+
 def numbers_and_dates(t):
     de = t.lang == "de"
     lang = t.lang
@@ -724,6 +738,12 @@ def numbers_and_dates(t):
         t.sub(r"\b(\d{1,3}):(\d{1,3})\s?" + D + r"\s?(\d{1,3})\b(?!:)", lambda m, b, a: " ".join(
             cardinal(x, lang, False) for x in m.group(1, 2)) + " to " + cardinal(m.group(3), lang, False))
         t.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b(?!:\d)", lambda m, b, a: clock_en(m.group(1), m.group(2)))
+        # $150 million, $533-million, $1.5 billion -> one hundred and fifty million dollars
+        t.sub(r"([$£€])\s*(\d+(?:\.\d+)?)[\s-]?(thousand|million|billion|trillion)\b", lambda m, b, a: (
+            (cardinal(m.group(2), "en", False) if "." not in m.group(2) else
+             cardinal(m.group(2).split(".")[0], "en", False) + " point "
+             + " ".join(cardinal(d, "en", False) for d in m.group(2).split(".")[1]))
+            + f" {m.group(3)} " + {"$": "dollars", "£": "pounds", "€": "euros"}[m.group(1)]))
         t.sub(r"([$£€])\s*(\d+)(?:\.(\d{2}))?", lambda m, b, a: money_en(m))
     t.sub(r"(-?)(\d+(?:[.,]\d+)?)\s*°\s*([CF])\b", lambda m, b, a: (
         ("minus " if m.group(1) else "") + number_text(m.group(2), lang)
@@ -1089,6 +1109,7 @@ def prepare(text, lang="de", para_start=False):
     word_list(t, lists()["pronounce"], lang)
     if lang == "de":
         t.sub(r"\bW-LAN\b", lambda m, b, a: lists()["acronyms"].get("W-LAN", "weh-lahn"))
+    digit_strings(t)
     dotted_numbers(t, para_start)
     enumeration(t, para_start)
     numbers_and_dates(t)
@@ -1183,6 +1204,9 @@ TESTS_DE = [
     ("Das ist z. B. wichtig.", "Das ist zum Beispiel wichtig."),
     ("Das ist z.B. wichtig.", "Das ist zum Beispiel wichtig."),
     ("Lies S. 23.", "Lies Seite dreiundzwanzig."),
+    ("Ruf +43676 1234567 an, ISBN 978-3-16-148410-0.",
+     "Ruf plus vier drei sechs sieben sechs, eins zwei drei vier fünf sechs sieben an, Ih Ess Beh Enn neun sieben acht, drei, eins sechs, eins vier acht vier eins null, null."),
+    ("Seit 9/11 ist alles anders.", "Seit nein ileven ist alles anders."),
     ("LEKTÜRE VIER UND FÜNF", "Lektüre Vier Und Fünf"),
     ("Lektüre FÜNF", "Lektüre Eff Üh Enn Eff"),
     ("Was beinhaltet das? Beinhalten sie es?", "Was be-inhaltet das? be-inhalten sie es?"),
@@ -1315,6 +1339,10 @@ TESTS_EN = [
     ("That was 500 BC.", "That was five hundred B C."),
     ("We meet at 3:30 p.m.", "We meet at three thirty p m."),
     ("It costs $5.", "It costs five dollars."),
+    ("It grossed $150 million, a $533-million judgment, $1.5 billion.",
+     "It grossed one hundred and fifty million dollars, a five hundred and thirty-three million dollars judgment, one point five billion dollars."),
+    ("ePub edition ISBN 9780061754722.", "ePub edition I S B N nine seven eight zero zero six one seven five four seven two two."),
+    ("Call +1 (555) 123-4567 after 9/11.", "Call plus one, five five five, one two three, four five six seven after nine eleven."),
     ("We need 1,000 bowls.", "We need one thousand bowls."),
     ("The value is 3.5.", "The value is three point five."),
     ("Note that 7 - 3 = 4.", "Note that seven minus three equals four."),

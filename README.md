@@ -170,7 +170,7 @@ Warnungen (bei `--dry-run` und `--show-text` mit Beispiel, beim normalen Lauf ku
 | Abkürzungen | Liste `abbreviations_de.tsv` (z. B., Dr., usw. …); „S. 23“ → Seite, „S. 206–217“ → Seite … bis …; „S. Müller“ → Ess Müller; „Gartenstr.“ → Gartenstraße, „Str.“ → Straße |
 | Großbuchstaben | kein Vokal oder nicht aussprechbar → buchstabiert (BMW, MDMA); sonst Wort (ADAM, NATO); über 5 Buchstaben immer Wort; Liste `acronyms_de.tsv` (EU, USA, ORF, WLAN …) |
 | Einzelne Buchstaben | deutsche Namen (ah, beh, … iks); Punkt nach Initialen fällt weg |
-| Fremdwörter (deutsche Bücher) | Liste `fremdwoerter_de.tsv`: Englisch (mindfulness → Meindfullness, Reviews → Riefjuhs, Feedback-Runde …), Französisch (Déjà-vu → Deschawü, Fauxpas → Fopah, Grand Prix → Grand Prie …), Italienisch/Spanisch (Gnocchi → Njokki, Jalapeño → Chalapenjo …), Tibetisch/Sanskrit in lateinischer Schrift (Geshe → Gesche, Chekawa → Tschekawa, Bodhisattva → Bodhisattwa …); Akzente, Bindestrich und Leerzeichen egal (Deja vu, Dejavu); häufige Wörter wie Restaurant, Garage auskommentiert, nur bei Bedarf aktivieren; dritte Spalte IPA-Lautschrift (noch ungenutzt, Pocket kann keine Lautschrift); Einträge über 7 Buchstaben sowie online, update, management, business, feedback auch in zusammengesetzten Wörtern, mit Bindestrich (Konfliktmanagement → Konflikt-Mänätschment, Businesstermine → Bissness-termine); nur mit `--detect-english` zusätzlich erkannt: ganze Sätze und Wortgruppen auf Englisch (gleiche Stimme), Einzelwörter in deutscher Lautschreibung (throughout → sru-aut) |
+| Fremdwörter (deutsche Bücher) | Liste `pronounce_hints_de.tsv`: Englisch (mindfulness → Meindfullness, Reviews → Riefjuhs, Feedback-Runde …), Französisch (Déjà-vu → Deschawü, Fauxpas → Fopah, Grand Prix → Grand Prie …), Italienisch/Spanisch (Gnocchi → Njokki, Jalapeño → Chalapenjo …), Tibetisch/Sanskrit in lateinischer Schrift (Geshe → Gesche, Chekawa → Tschekawa, Bodhisattva → Bodhisattwa …); Akzente, Bindestrich und Leerzeichen egal (Deja vu, Dejavu); häufige Wörter wie Restaurant, Garage auskommentiert, nur bei Bedarf aktivieren; dritte Spalte IPA-Lautschrift (noch ungenutzt, Pocket kann keine Lautschrift); Einträge über 7 Buchstaben sowie online, update, management, business, feedback auch in zusammengesetzten Wörtern, mit Bindestrich (Konfliktmanagement → Konflikt-Mänätschment, Businesstermine → Bissness-termine); nur mit `--detect-english` zusätzlich erkannt: ganze Sätze und Wortgruppen auf Englisch (gleiche Stimme), Einzelwörter in deutscher Lautschreibung (throughout → sru-aut) |
 | Sprach-Tags | `lang="en"` / `en-GB` / `en-US` → Englisch mit gleicher Stimme; in englischen Büchern `lang="de"` → Deutsch; `fr`, `es`, `it`, `pt`, `nl` → Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch (nur Zahlen werden ausgeschrieben); andere Sprachen → Sprache des Buchs |
 | Griechisch | Altgriechisch (Schulaussprache), φ → f, ευ/αυ vor Vokal → ev/av; einzelne Buchstaben → Alpha … |
 | Kyrillisch | deutsche Umschrift (Duden), Ukrainisch/Serbisch/Bulgarisch an ihren Buchstaben erkannt |
@@ -355,7 +355,7 @@ dann erscheint der Link wieder.
 - 14.12.: Warnungen für angenäherte Sprachen und Sätze in der anderen Sprache; automatische
   Englisch-Erkennung nur noch mit `--detect-english`; Sprach-Tags auch für Französisch, Spanisch,
   Italienisch, Portugiesisch, Niederländisch.
-- 14.12.: Englisch-Liste wird allgemeine Fremdwörter-Liste (`fremdwoerter_de.tsv`) mit Französisch,
+- 14.12.: Englisch-Liste wird allgemeine Fremdwörter-Liste (`pronounce_hints_de.tsv`) mit Französisch,
   Italienisch, Spanisch.
 - 14.12.: Kapitelnummern und IP-Adressen, Prozent-Spannen, „…str.“ → „…straße“, „XY“ buchstabiert,
   „bzw.“ ohne Satzpunkt; zwei Nachkommastellen als Zahl; v. a., Bsp., max.; Game → Gähm;
@@ -365,6 +365,7 @@ dann erscheint der Link wieder.
 - 15.12.: Römische Zahlen werden nicht mehr umgewandelt, sondern buchstabiert (Henry VIII → Henry V I I I);
   das Ausschreiben macht die Vorarbeit (Prompt); hochgestellte Ordnungszahlen im Englischen (9^th → ninth); 24/7 und 50/50 ohne „Schrägstrich“; Brüche
   1/2 … 1/10 und ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ (ein Drittel, one third).
+- 16.12.: Fremdwortliste heißt jetzt `pronounce_hints_de.tsv` (vorher `fremdwoerter_de.tsv`).
 - 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.

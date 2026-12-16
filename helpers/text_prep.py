@@ -26,7 +26,7 @@ D = "[-–—]"
 
 def read_tsv(name):
     """[(key, value, exact_case)] from a list file; '#' lines are comments, '=key' means exact case.
-    Further columns (fremdwoerter_de.tsv: IPA) are ignored for now."""
+    Further columns (pronounce_hints_de.tsv: IPA) are ignored for now."""
     rows = []
     path = os.path.join(LISTS, name)
     if not os.path.exists(path):
@@ -45,7 +45,7 @@ _cache = {}
 
 def lists():
     if not _cache:
-        _cache["foreign"] = read_tsv("fremdwoerter_de.tsv")      # English, French, Italian, Spanish ...
+        _cache["foreign"] = read_tsv("pronounce_hints_de.tsv")      # English, French, Italian, Spanish ...
         _cache["english"] = _cache["foreign"]
         _cache["pronounce"] = read_tsv("pronounce.tsv")
         _cache["abbr_de"] = read_tsv("abbreviations_de.tsv")
@@ -481,7 +481,7 @@ def respell_english(word):
 
 
 def english_lookup(word):
-    """Spoken form from fremdwoerter_de.tsv (exact-case entries first), with plural/genitive -s."""
+    """Spoken form from pronounce_hints_de.tsv (exact-case entries first), with plural/genitive -s."""
     for key, value, exact in lists()["english"]:
         if " " in key:
             continue

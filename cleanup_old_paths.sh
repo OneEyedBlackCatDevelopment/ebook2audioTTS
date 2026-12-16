@@ -68,7 +68,7 @@ if [ ${#missing[@]} -gt 0 ] && [ $FORCE = 0 ]; then
     echo "Install first, then run this script again:"
     for engine in "${missing[@]}"; do
         if [ "$engine" = kokoro ]; then
-            echo "  bash $NEW/install_kokoro.sh --german   (models copied above are not downloaded again)"
+            echo "  bash $NEW/install_kokoro.sh   (models copied above are not downloaded again)"
         fi
     done
     echo "  bash $HERE/install_ebook2audio.sh   (installs Pocket TTS too)"

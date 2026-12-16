@@ -14,7 +14,7 @@ neuen Chat: Struktur, Bedienung, Formate, getroffene Entscheidungen und bekannte
 ~/ebook2audio/                    der Workflow
     tts-engine/                   die Sprach-Engines, je mit eigener Python-Umgebung
         install_pocket.sh             Pocket TTS (Kyutai)  -> tts-engine/pocket-tts/.venv
-        install_kokoro.sh [--german]  Kokoro (ONNX)        -> tts-engine/kokoro/ (.venv + Modelle)
+        install_kokoro.sh             Kokoro (ONNX) mit Deutsch -> tts-engine/kokoro/ (.venv + Modelle)
         tools/                        deutsche Kokoro-Stimmen: victoria umwandeln, martin/victoria mischen
             add_german_voice.sh, export_kokoro_onnx.py, blend_voices.sh, blend_kokoro.py
     cleanup_old_paths.sh          löscht den alten Ordner ~/tts-engine nach dem Umzug (siehe Abschnitt 2)
@@ -53,20 +53,22 @@ Grundregeln dieses Setups:
 ## 2. Installation (von null)
 
 ```bash
-cd ~ && python3 -m zipfile -e /mnt/c/Users/Test1/Downloads/ebook2audio-setup.zip .
-bash ~/ebook2audio/tts-engine/install_kokoro.sh --german          # optional; martin laden, victoria umwandeln
-bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 50 --keep     # optional: Mischstimmen
+git clone https://github.com/OneEyedBlackCatDevelopment/ebook2audioTTS.git ~/ebook2audio
+bash ~/ebook2audio/install_ebook2audio.sh             # Pocket TTS mit deutschem Modell + ebook2audio
+source ~/.bashrc
+# zweite Engine Kokoro (optional), immer mit den deutschen Stimmen martin und victoria:
+bash ~/ebook2audio/tts-engine/install_kokoro.sh
+bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 50 --keep     # Mischstimmen martin/victoria
 bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 70 --keep
 bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 95
-bash ~/ebook2audio/install_ebook2audio.sh             # installiert auch Pocket TTS; nach Kokoro wiederholen
-source ~/.bashrc
+bash ~/ebook2audio/install_ebook2audio.sh             # nach Kokoro wiederholen
 ```
 
 Umzug von einer älteren Installation mit `~/tts-engine` (bis 14.12.2026):
 ```bash
 cd ~ && python3 -m zipfile -e /mnt/c/Users/Test1/Downloads/ebook2audio-setup.zip .
 bash ~/ebook2audio/cleanup_old_paths.sh     # kopiert Kokoro-Modelle/-Stimmen, sagt, was zu installieren ist
-bash ~/ebook2audio/tts-engine/install_kokoro.sh --german   # kopierte Modelle werden nicht neu geladen
+bash ~/ebook2audio/tts-engine/install_kokoro.sh            # kopierte Modelle werden nicht neu geladen
 bash ~/ebook2audio/install_ebook2audio.sh  # installiert auch Pocket TTS
 bash ~/ebook2audio/cleanup_old_paths.sh     # löscht ~/tts-engine (fragt vorher)
 ```
@@ -361,6 +363,8 @@ dann erscheint der Link wieder.
 - 15.12.: Römische Zahlen werden nicht mehr umgewandelt, sondern buchstabiert (Henry VIII → Henry V I I I);
   das Ausschreiben macht die Vorarbeit (Prompt); hochgestellte Ordnungszahlen im Englischen (9^th → ninth); 24/7 und 50/50 ohne „Schrägstrich“; Brüche
   1/2 … 1/10 und ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ (ein Drittel, one third).
+- 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
+  Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.
 - 16.12.: Ein ganzer Satz in Großbuchstaben (Überschrift „LEKTÜRE FÜNF“) wird als Wörter gelesen, nicht
   buchstabiert; „beinhaltet“ → be-inhaltet. Prompt: „14. Jahrhundert“ und einzelne großgeschriebene Wörter ausschreiben.
 - 15.12.: Zahl an Buchstaben mit Leerzeichen (x2, B2, A4, MP3, 3D, 3I); Englisch: Uhrzeiten mit AM/PM und ohne,

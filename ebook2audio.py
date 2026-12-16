@@ -807,7 +807,7 @@ class Narrator:
             if name not in load_voice_names(MODELS[voice_model(name)][1]):
                 hint = ""
                 if name in ("martin", "victoria"):
-                    hint = " German voice not installed: bash ~/ebook2audio/tts-engine/install_kokoro.sh --german"
+                    hint = " German voice not installed: bash ~/ebook2audio/tts-engine/install_kokoro.sh"
                 sys.exit(f"Error: unknown voice '{name}'.{hint}")
         # each voice's style comes from its own voice file, so voices of different models can be mixed
         style = mix[0][0] if len(mix) == 1 else sum(

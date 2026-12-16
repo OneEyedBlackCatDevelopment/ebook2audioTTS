@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
 # Installs the Kokoro TTS engine into ~/ebook2audio/tts-engine/kokoro (Ubuntu / WSL).
-#   bash install_kokoro.sh            English voices
-#   bash install_kokoro.sh --german   also the German voices martin and victoria
-#                                     (victoria is converted once, needs ~1.5 GB temporarily)
+#   bash install_kokoro.sh   English voices and the German voices martin and victoria
+#                            (victoria is converted once, needs ~1.5 GB temporarily)
 # Afterwards run ~/ebook2audio/install_ebook2audio.sh (again), so ebook2audio can use this engine.
 set -e
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIR="$SRC/kokoro"
-GERMAN=0
 for a in "$@"; do
     case "$a" in
-        --german) GERMAN=1 ;;
+        --german) ;;          # German is always installed (option kept for old commands)
         *) echo "Unknown option: $a"; exit 1 ;;
     esac
 done
@@ -38,17 +36,11 @@ mkdir -p "$DIR"
 echo "== 3/4 Models"
 download "$KOKORO_URL/kokoro-v1.0.onnx" "$DIR/kokoro-v1.0.onnx"
 download "$KOKORO_URL/voices-v1.0.bin" "$DIR/voices-v1.0.bin"
-if [ "$GERMAN" = 1 ]; then
-    download "$MARTIN_URL/kokoro-martin.onnx" "$DIR/kokoro-martin.onnx"
-    download "$MARTIN_URL/voices-martin.npz" "$DIR/voices-martin.npz"
-fi
+download "$MARTIN_URL/kokoro-martin.onnx" "$DIR/kokoro-martin.onnx"
+download "$MARTIN_URL/voices-martin.npz" "$DIR/voices-martin.npz"
 
 echo "== 4/4 German voice victoria"
-if [ "$GERMAN" = 1 ]; then
-    bash "$SRC/tools/add_german_voice.sh"
-else
-    echo "  skipped (bash install_kokoro.sh --german adds martin and victoria)"
-fi
+bash "$SRC/tools/add_german_voice.sh"
 
 echo
 echo "Kokoro is installed in $DIR."

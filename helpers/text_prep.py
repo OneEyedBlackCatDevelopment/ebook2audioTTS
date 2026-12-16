@@ -739,12 +739,12 @@ def numbers_and_dates(t):
             cardinal(x, lang, False) for x in m.group(1, 2)) + " to " + cardinal(m.group(3), lang, False))
         t.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b(?!:\d)", lambda m, b, a: clock_en(m.group(1), m.group(2)))
         # $150 million, $533-million, $1.5 billion -> one hundred and fifty million dollars
-        t.sub(r"([$£€])\s*(\d+(?:\.\d+)?)[\s-]?(thousand|million|billion|trillion)\b", lambda m, b, a: (
-            (cardinal(m.group(2), "en", False) if "." not in m.group(2) else
+        t.sub(r"([$£€])\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)[\s-]?(thousand|million|billion|trillion)\b", lambda m, b, a: (
+            (cardinal(m.group(2).replace(",", ""), "en", False) if "." not in m.group(2) else
              cardinal(m.group(2).split(".")[0], "en", False) + " point "
              + " ".join(cardinal(d, "en", False) for d in m.group(2).split(".")[1]))
             + f" {m.group(3)} " + {"$": "dollars", "£": "pounds", "€": "euros"}[m.group(1)]))
-        t.sub(r"([$£€])\s*(\d+)(?:\.(\d{2}))?", lambda m, b, a: money_en(m))
+        t.sub(r"([$£€])\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?", lambda m, b, a: money_en(m))
     t.sub(r"(-?)(\d+(?:[.,]\d+)?)\s*°\s*([CF])\b", lambda m, b, a: (
         ("minus " if m.group(1) else "") + number_text(m.group(2), lang)
         + (" Grad " if de else " degrees ") + ("Celsius" if m.group(3) == "C" else "Fahrenheit")))
@@ -894,7 +894,7 @@ def numbers_and_dates(t):
 
 
 def money_en(m):
-    symbol, whole, cents = m.group(1), m.group(2), m.group(3)
+    symbol, whole, cents = m.group(1), m.group(2).replace(",", ""), m.group(3)   # $2,784 -> 2784
     name = {"$": ("dollar", "dollars"), "£": ("pound", "pounds"), "€": ("euro", "euros")}[symbol]
     out = f"{cardinal(whole, 'en', False)} {name[0] if whole == '1' else name[1]}"
     if cents and cents != "00":
@@ -1339,6 +1339,7 @@ TESTS_EN = [
     ("That was 500 BC.", "That was five hundred B C."),
     ("We meet at 3:30 p.m.", "We meet at three thirty p m."),
     ("It costs $5.", "It costs five dollars."),
+    ("Worth $2,784, then $12,000.", "Worth two thousand, seven hundred and eighty-four dollars, then twelve thousand dollars."),
     ("It grossed $150 million, a $533-million judgment, $1.5 billion.",
      "It grossed one hundred and fifty million dollars, a five hundred and thirty-three million dollars judgment, one point five billion dollars."),
     ("ePub edition ISBN 9780061754722.", "ePub edition I S B N nine seven eight zero zero six one seven five four seven two two."),

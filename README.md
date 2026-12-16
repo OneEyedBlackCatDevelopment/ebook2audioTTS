@@ -370,6 +370,7 @@ dann erscheint der Link wieder.
   „$150 million“ → one hundred and fifty million dollars; „9/11“ → nein ileven / nine eleven (Listen).
 - 16.12.: Fremdwortliste heißt jetzt `pronounce_hints_de.tsv` (vorher `fremdwoerter_de.tsv`).
 - 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
+- 16.12.: Englisch: Beträge mit Tausendertrennzeichen ($2,784, $12,000) werden richtig gelesen (two thousand, seven hundred and eighty-four dollars).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.
 - 16.12.: Ein ganzer Satz in Großbuchstaben (Überschrift „LEKTÜRE FÜNF“) wird als Wörter gelesen, nicht

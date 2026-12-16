@@ -107,6 +107,7 @@ ebook2audio buch.epub -l de -e kokoro
 ebook2audio book.epub -l en-us -v charles
 ebook2audio buch.epub -l de --resume                  # nach Abbruch weitermachen
 ebook2audio buch.epub -l de --resume --join m4b       # vorhandene MP3s -> ein M4B mit Kapiteln + Cover
+ebook2audio --list-voices                             # alle Pocket-Stimmen und die Plätze male_1 … female_4
 ```
 
 Wichtige Optionen:
@@ -114,6 +115,7 @@ Wichtige Optionen:
 | Option | Bedeutung |
 |---|---|
 | `-l de \| en-us \| en-gb` | **Pflicht**: Sprache des Buchs |
+| `--list-voices` | alle Stimmen der Engine (Name, Geschlecht, Sprache, Quelle) und welche Stimme hinter male_1 … female_4 steht; ohne EPUB, mit `-l` nur diese Sprache, mit `-e kokoro` die installierten Kokoro-Stimmen |
 | `--join m4b \| mp3` | am Ende alle Kapitel-MP3s zu einer Datei in `output/<Buch>/komplett/`: M4B (Hörbuch mit Kapiteln und Cover aus dem EPUB) oder MP3 (mit Kapitelmarken); mit `--resume` werden vorhandene Dateien genommen, sind alle da, wird nichts neu gesprochen. Auch einzeln: `python3 helpers/join_audio.py <Ordner> -f m4b` |
 | `-e pocket \| kokoro` | Engine (Standard pocket) |
 | `-v`, `-H` | Erzähler- / Überschriftenstimme (überschreibt das Buch, mit Warnung) |
@@ -363,6 +365,7 @@ dann erscheint der Link wieder.
 - 15.12.: Römische Zahlen werden nicht mehr umgewandelt, sondern buchstabiert (Henry VIII → Henry V I I I);
   das Ausschreiben macht die Vorarbeit (Prompt); hochgestellte Ordnungszahlen im Englischen (9^th → ninth); 24/7 und 50/50 ohne „Schrägstrich“; Brüche
   1/2 … 1/10 und ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ (ein Drittel, one third).
+- 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.
 - 16.12.: Ein ganzer Satz in Großbuchstaben (Überschrift „LEKTÜRE FÜNF“) wird als Wörter gelesen, nicht
@@ -382,6 +385,6 @@ dann erscheint der Link wieder.
   echte Überschriften („Kapitel 1.“, „Kapitel 5.1.“, dreistufige Nummern weg); fremdsprachige Namen markieren;
   Sachbücher: Sprecher nach Rolle (Fragender, Antwortender, Zitat).
 
-Mögliche nächste Schritte: `--list-voices`; Upload standardmäßig (privat) mit `--no-upload`;
+Mögliche nächste Schritte: Upload standardmäßig (privat) mit `--no-upload`;
 `install_kokoro.sh --german --blends 50,70,95` in einem Schritt; Stimmen-Mischen für Pocket
 (experimentell).

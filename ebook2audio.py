@@ -1012,9 +1012,12 @@ def build_parser():
             "  ebook2audio buch.epub -l de --resume          (continue after an abort)"
         ),
     )
-    ap.add_argument("epub", help="EPUB file to convert")
-    ap.add_argument("-l", "--lang", required=True, choices=["de", "en-us", "en-gb"],
+    ap.add_argument("epub", nargs="?", help="EPUB file to convert")
+    ap.add_argument("-l", "--lang", choices=["de", "en-us", "en-gb"],
                     help="language of the book (required): de, en-us or en-gb")
+    ap.add_argument("--list-voices", action="store_true",
+                    help="list the voices of the engine (built-in names, gender, language, slots male_1 ... "
+                         "female_4) and stop; no EPUB needed")
     ap.add_argument("-e", "--engine", choices=["pocket", "kokoro"], default="pocket",
                     help="TTS engine from ~/ebook2audio/tts-engine (default: pocket)")
     ap.add_argument("-o", "--outdir", help="output folder (default: ~/ebook2audio/output/<book title>)")
@@ -1328,6 +1331,49 @@ class Voices:
         return np.concatenate(audio) if audio else silence(0)
 
 
+# Pocket built-in voices: gender and language model (all others are English); from the names and their sources
+POCKET_GENDER = {
+    "male": ["juergen", "alba", "peter_yearsley", "charles", "george", "michael", "paul", "marius", "javert", "jean",
+             "bill_boerst", "stuart_bell", "giovanni", "rafael", "daan"],
+    "female": ["caro_davy", "eponine", "vera", "anna", "fantine", "azelma", "mary", "jane", "eve", "cosette",
+               "lola", "estelle"]}
+POCKET_LANGUAGE = {"juergen": "German", "giovanni": "Italian", "lola": "Spanish", "rafael": "Portuguese",
+                   "daan": "Dutch", "estelle": "French"}
+
+
+def list_voices(args):
+    """--list-voices: the voices of the engine and which voice each slot (male_1 ...) stands for."""
+    langs = [args.lang] if args.lang else ["de", "en-us"]
+    if args.engine == "pocket":
+        import pocket_engine
+        try:
+            from pocket_tts.utils.utils import _ORIGINS_OF_PREDEFINED_VOICES as origins
+        except ImportError:
+            sys.exit("Pocket TTS is not installed: bash ~/ebook2audio/tts-engine/install_pocket.sh")
+        gender = {v: g for g, names in POCKET_GENDER.items() for v in names}
+        print("Pocket TTS: built-in voices (no login needed). Any of them can be used with -v, -H or in the voice table.")
+        print("All voices can speak every language; the voice's own language is where it sounds most natural.\n")
+        print(f"  {'voice':16} {'gender':8} {'language':11} source")
+        for name in sorted(origins, key=lambda n: (POCKET_LANGUAGE.get(n, "English") != "German",
+                                                    gender.get(n, "?"), n)):
+            source = re.sub(r"^.*?tts-voices/|\.(?:wav|safetensors)$", "", str(origins[name] or ""))
+            print(f"  {name:16} {gender.get(name, '?'):8} {POCKET_LANGUAGE.get(name, 'English'):11} {source}")
+        print("\nDefaults: narrator juergen (German) / alba (English), headings caro_davy")
+        print("Short names: " + ", ".join(f"{k} = {v}" for k, v in pocket_engine.ALIASES.items()))
+    else:
+        print("Kokoro: installed voices")
+        print("  German:  " + (" ".join(german_voices()) or "- (bash ~/ebook2audio/tts-engine/install_kokoro.sh)"))
+        print("  English: am_* / bm_* (male), af_* / bf_* (female), e.g. " + " ".join(
+            SLOT_VOICES[("kokoro", "en")]["male"][:3] + SLOT_VOICES[("kokoro", "en")]["female"][:3]))
+    print("\nSlots for the voice table of a book (meta ebook2audio:voices, e.g. \"Anna=female_2\"):")
+    for lang in langs:
+        key = "de" if lang == "de" else "en"
+        slots = kokoro_german_slots() if (args.engine, key) == ("kokoro", "de") else SLOT_VOICES[(args.engine, key)]
+        print(f"  {LANGUAGE_NAMES[key]}:")
+        for g in ("male", "female"):
+            print("    " + "  ".join(f"{g}_{k}={v}" for k, v in enumerate(slots[g], 1)))
+
+
 def join_name(book_title, author):
     import join_audio
     return join_audio.safe_name(f"{author} - {book_title}" if author else book_title)
@@ -1382,6 +1428,11 @@ def main():
         ap.print_help()
         sys.exit(0)
     args = ap.parse_args()
+    if args.list_voices:
+        list_voices(args)
+        return
+    if not args.epub or not args.lang:
+        ap.error("the EPUB file and -l/--lang are required (or use --list-voices)")
     if not os.path.exists(args.epub):
         sys.exit(f"Error: file not found: {args.epub}")
     resolve_defaults(args, *read_voice_table(args.epub))

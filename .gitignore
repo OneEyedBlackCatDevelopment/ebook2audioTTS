@@ -1,0 +1,19 @@
+# private keys and tokens (YouTube upload)
+client_secret*.json
+*token*.json
+youtube/
+
+# generated audiobooks and videos
+output/
+
+# installed engines and their models
+tts-engine/pocket-tts/
+tts-engine/kokoro/
+*.onnx
+*.npz
+voices-*.bin
+
+# Python
+__pycache__/
+*.pyc
+.venv/

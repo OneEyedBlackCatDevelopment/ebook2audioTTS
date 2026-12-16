@@ -1,0 +1,193 @@
+EBOOK VORBEREITEN: STIMMEN-HINWEISE FÜR EBOOK2AUDIO
+===================================================
+
+Ohne Hinweise liest eine Erzählerstimme das ganze Buch (Überschriften eine zweite Stimme).
+Mit Hinweisen im EPUB bekommen Figuren eigene Stimmen. Die Hinweise setzt am einfachsten
+ein LLM (Claude, ChatGPT ...) mit dem Prompt unten.
+
+
+1. DIE HINWEISE
+---------------
+
+a) Einmal die Stimmen-Tabelle, in den Metadaten des EPUB (content.opf, innerhalb von <metadata>).
+   Sie wird nicht vorgelesen und nicht angezeigt:
+
+   <meta name="ebook2audio:voices" content="narrator=male_1; heading=female_1; Hiob=male_2; Jahwe=male_3; Zitat=female_3"/>
+
+   narrator   Erzählerstimme (auch: default)
+   heading    Überschriften (auch: headline)
+   <Name>     jede Figur, die im Text vorkommt
+
+b) Im Text nur, wer spricht:
+
+   <span data-speaker="Hiob">„Siehe, ich bin zu gering …“</span> sagte Hiob.
+   Das Wort <span data-speed="0.85">„Ruhm“</span> bedeutete ihm nichts.
+
+   Alles außerhalb der Spans liest der Erzähler. Spans und Tabelle werden nicht vorgelesen und
+   erscheinen nicht in den Untertiteln.
+
+Stimmen in der Tabelle:
+   male_1, male_2, ... / female_1, female_2, ...   Plätze; die echte Stimme hängt von Engine und Sprache ab
+   oder ein Stimmenname, z. B. Hiob=charles        gilt dann nur für die Engine, die diese Stimme hat
+
+   Platz      Pocket Deutsch   Pocket Englisch   Kokoro Deutsch   Kokoro Englisch
+   male_1     juergen          alba              martin           am_michael
+   male_2     alba             george            martin           am_adam
+   male_3     peter            peter             martin           bm_george
+   male_4     charles          charles           martin           am_eric
+   female_1   caro_davy        caro_davy         victoria         af_bella
+   female_2   eponine          eponine           victoria         bf_emma
+   female_3   vera             vera              victoria         af_nicole
+   female_4   anna             anna              victoria         bf_isabella
+   (mehr Plätze als Stimmen: die Liste fängt wieder vorne an; Kokoro Deutsch hat nur martin und victoria)
+
+data-speed:
+   Kokoro liest das Wort als „. Wort“ mit diesem Tempo. Pocket hat keine Tempo-Einstellung und setzt
+   eine kurze Pause vor und nach das Wort.
+
+Beim Start:
+   INFO      die Stimmen kommen aus dem Buch (Tabelle wird angezeigt)
+   WARNING   -v / -H überschreibt narrator / heading aus dem Buch
+   WARNING   --voice-map Hiob=charles überschreibt eine Figur aus dem Buch
+   WARNING   eine Figur im Text hat keinen Eintrag in der Tabelle -> der Erzähler liest sie
+   INFO      eine Figur steht in der Tabelle, kommt im Text aber nicht vor
+
+Ältere Bücher mit <span data-voice="english_male_1" data-speaker="Gordon"> funktionieren weiter.
+
+
+2. PROMPT FÜR DAS LLM
+---------------------
+
+EPUB hochladen, den Prompt unten dazukopieren, das bearbeitete EPUB herunterladen.
+Bei langen Büchern in Teilen arbeiten und die Stimmen-Tabelle vom ersten Teil beim nächsten Teil
+mitgeben, damit jede Figur ihren Platz behält.
+
+---------------------------------------- Prompt (ab hier kopieren) ----------------------------------------
+You are preparing an EPUB for a text-to-speech audiobook with several voices.
+Edit the attached EPUB and give me the edited EPUB back (same structure, same files, same formatting).
+Only add what is described below.
+
+DO NOT CHANGE THE WORDING. Do not translate, shorten, summarize, correct or rephrase anything,
+except for the fixes for reading aloud in points 5, 7, 8 and 9.
+Remove things that should not be read aloud: footnote reference numbers, page numbers,
+"back to top" or navigation links, and the printed table of contents (the whole page; remove it
+from the spine, the manifest and the navigation too, so the EPUB stays valid).
+Remove advertising at the end of the book (other books of the author or publisher) and everything
+after it, including legal notes, disclaimer and imprint. The book ends with its last real chapter.
+
+1. Speakers in the text
+   - Wrap everything a character says in a span with the character's name:
+       <span data-speaker="Lillian">“Kitties,”</span> Lillian whispered.
+   - The span contains the spoken words including the quotation marks, nothing else.
+     Narration like "he said" stays outside the span.
+   - If a quote is interrupted by narration, use two spans with the same name.
+   - Always use exactly the same name for the same character (no "Mr. Hayle" / "Hayle").
+     Minor characters without a name: a short role ("Teacher", "Coach driver").
+   - Thoughts in quotation marks are treated like speech. Quotations from books, letters or scripture
+     get the speaker "Quote" (German books: "Zitat") unless a character of the book says them.
+   - If the source of a quotation stands with it (author, book, song, Bible verse), the source is read
+     in the same voice as the quotation: put it inside the same span,
+       <span data-speaker="Quote">„Irren ist menschlich …“ (Oscar Wilde)</span>
+       <span data-speaker="Quote">No temptation has seized you … (1 Corinthians 10:13 NIV)</span>
+     A sentence of the narrator that introduces the quotation ("Kennst Du folgendes Zitat von …?")
+     stays with the narrator.
+   - Non-fiction without characters: example sentences in quotation marks get a speaker by their role,
+     e.g. "Fragender" for example questions and "Antwortender" for example answers (German books),
+     "Asker" / "Answerer" in English books. Terms of several words in quotation marks that nobody
+     says ("genau nach Plan") stay without a span.
+
+2. Single words in quotation marks
+   - A single word in quotation marks that is not spoken by a character (a term, a name, a word being
+     talked about) gets a span with speed 0.85, including the quotation marks:
+       The word <span data-speed="0.85">“fame”</span> meant nothing to him.
+   - One-word speech (“Yes!”) is speech: give it the speaker span instead.
+
+3. Voice table: add exactly one line inside <metadata> of the .opf file:
+     <meta name="ebook2audio:voices" content="narrator=male_1; heading=female_1; Gordon=male_2; Mary=female_2"/>
+   - narrator and heading first, then every speaker that appears in the text.
+   - male_1 is the narrator's voice and female_1 the heading voice: give characters male_2, male_3, ...
+     and female_2, female_3, ... Main characters get their own number; minor characters may share one.
+   - Every data-speaker name in the text must be in this table, written exactly the same way.
+   - Use only slots (male_1, male_2, ..., female_1, female_2, ...), never real voice names such as
+     alba or caro_davy. The program connects each slot to a voice of the engine and language.
+   - If I ask for fewer voices (e.g. "one male, one female voice"), reuse the slots: then every
+     man gets the same male slot and every woman the same female slot, quotes included.
+
+4. At the end, show me the voice table as a list with one line per speaker and a short note who it is.
+   If I give you a voice table from an earlier part of the book, keep those entries and add new
+   speakers at the end.
+
+5. Small fixes for reading aloud (only these, change as little as possible):
+   - Slash between words: replace it with a space,
+     "der/die Spielleiter" -> "der die Spielleiter", "Tag/Abend" -> "Tag Abend".
+     Keep slashes in web addresses, file paths and fractions like 1/2.
+   - Roman numerals: the TTS spells them letter by letter, so write them the way they are said,
+     "Henry VIII" -> "Henry the Eighth", "Ludwig XIV." -> "Ludwig der Vierzehnte",
+     "Kapitel IV" -> "Kapitel 4", "Teil II" -> "Teil 2", "World War II" -> "World War 2",
+     "Act I, Scene I" -> "Act 1, Scene 1", "Vol. III" -> "Vol. 3" (numbers of parts, acts, scenes, volumes
+     always as digits 1, 2, 3 ...; only rulers and popes get the ordinal word).
+     Letters that only look like Roman numerals stay: "Washington DC", "Joanna L. Krotz", "CD".
+   - Abbreviations with more than one meaning: write them out as meant,
+     "min. 5 min." -> "mindestens 5 Minuten", "Es dauert 5 min." -> "Es dauert 5 Minuten".
+   - Numbers used as labels in the middle of a sentence: write them as a person would say them,
+     "(1. Zettel: A; 2. Zettel: B etc.)" -> "(erster Zettel: A, zweiter Zettel: B und so weiter)".
+     Leave headings and list numbers at the start of a paragraph as they are.
+   - Scan and conversion errors: a lower-case l or an O instead of a digit ("l Runde" -> "1 Runde",
+     "l0 Minuten" -> "10 Minuten"), leftover hyphens of line breaks inside a word
+     ("gruppendyna-mische" -> "gruppendynamische"; keep real hyphens like "Team-Building").
+   - List all fixes of this point at the end, grouped by kind, with the number of changes.
+
+7. Headings
+   - Chapter titles must be real headings (h1, h2, h3 ...), also if the book uses styled paragraphs.
+     Keep the class, so the look stays the same.
+   - Numbered chapter titles: "1. Title" -> "Kapitel 1. Title", "5.1. Title" -> "Kapitel 5.1. Title"
+     (English books: "Chapter 1. Title"). Numbers with three or more levels are left out:
+     "5.1.2. Title" -> "Title". Change the titles in the navigation (table of contents) the same way.
+   - Do not add "TTS" (or similar) to the book title (dc:title). It goes only into the file name,
+     e.g. tts-<book>.epub.
+
+8. Names and words from another language (a person's name, a title, a quotation) that the voice of
+   the book's language would read wrongly: mark them with the language,
+     <span lang="en" xml:lang="en">Oscar Wilde</span>
+   Only for clear cases; common loan words (Team, Meeting, Job) are not marked.
+
+9. Book errors that break the markup: a missing closing quotation mark may be added where the quote
+   clearly ends (end of the paragraph or sentence). List each one.
+
+10. Warnings (do not change these places): at the end, list every place that makes no sense when read
+   aloud, e.g. drawings made of characters (playing fields, arrows, tables drawn with | . -), codes,
+   strings of symbols. One line per place: chapter, a short excerpt, why it is a problem.
+---------------------------------------- Prompt (bis hier) ----------------------------------------
+
+Bei weiteren Teilen ans Ende des Prompts anhängen:
+  Voice table so far: <Tabelle aus dem vorigen Teil>
+
+
+3. ERGEBNIS PRÜFEN
+------------------
+
+  ebook2audio buch.epub -l de --dry-run
+      zeigt die Tabelle aus dem Buch, jede Figur mit Anzahl der Stellen, Platz und Stimme,
+      und warnt bei Figuren ohne Eintrag in der Tabelle.
+
+  ebook2audio buch.epub -l de --testrun --chapters 1
+      die erste Minute von Kapitel 1. In der Ausgabe steht pro Stück, wer spricht und mit welcher Stimme.
+
+  Stimme einer Figur nur für einen Lauf ändern, ohne das Buch zu ändern:
+      ebook2audio buch.epub -l de --voice-map Hiob=charles,Zitat=female_4
+
+
+4. YOUTUBE-UPLOAD (EINMALIGE EINRICHTUNG, NUR FÜR ebook2video --upload)
+----------------------------------------------------------------------
+
+In der Google Cloud Console (https://console.cloud.google.com):
+  1. Neues Projekt anlegen.
+  2. „APIs & Dienste“ → „Bibliothek“ → YouTube Data API v3 aktivieren.
+  3. „OAuth-Zustimmungsbildschirm“: Typ Extern, App-Name eintragen, das eigene Google-Konto
+     als Testnutzer hinzufügen.
+  4. „Anmeldedaten“ → „Anmeldedaten erstellen“ → OAuth-Client-ID, Typ Desktop-App.
+  5. JSON herunterladen und als ~/ebook2audio/youtube/client_secret.json speichern.
+
+Beim ersten Upload zeigt das Skript einen Link: im Browser öffnen, anmelden, Zugriff erlauben.
+Das Token liegt danach in ~/ebook2audio/youtube/youtube_token.json. Solange die App im Testmodus
+ist, läuft die Anmeldung nach etwa einer Woche ab, dann erscheint der Link einfach wieder.

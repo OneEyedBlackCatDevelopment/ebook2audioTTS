@@ -1,0 +1,232 @@
+# Words from other languages in German books: word<TAB>German spelling for the TTS
+# Case does not matter, except for entries marked with "=" at the start (exact case), e.g. =OK.
+# Plural/genitive -s is found by itself (Reviews -> Riefjuhs). Several words in one entry are allowed.
+# Entries longer than 7 letters (and online, update, management, business, feedback) are also found
+# inside compound words, with a hyphen added: Konfliktmanagement -> Konflikt-Mänätschment.
+# Accents, hyphens and spaces do not matter: Déjà-vu also finds Déjà vu, Deja vu, Dejavu.
+# Third column: IPA (pronunciation in the original language), for later use; Pocket ignores it.
+# A word without a good German spelling can be listed as a comment with IPA only.
+# English books do not use this list.
+
+# English
+mindfulness	Meindfullness	ˈmaɪndfəlnəs
+awareness	Ahwährness	əˈwɛənəs
+mindset	Meindsett	ˈmaɪndsɛt
+retreat	Ritriet	rɪˈtriːt
+feedback	Fiedbäck	ˈfiːdbæk
+coaching	Kohtsching	ˈkəʊtʃɪŋ
+coach	Kohtsch	kəʊtʃ
+Businesscoach	Bissness-Kohtsch	ˈbɪznəs kəʊtʃ
+coachen	Kohtschen	ˈkoːtʃn̩
+coacht	Kohtscht	koːtʃt
+coachte	Kohtschte	ˈkoːtʃtə
+coachst	Kohtschst	koːtʃst
+gecoacht	gekohtscht	ɡəˈkoːtʃt
+coachten	Kohtschten	ˈkoːtʃtn̩
+self-care	Selfkähr	ˌsɛlfˈkɛə
+wellbeing	Wellbieing	ˌwɛlˈbiːɪŋ
+healing	Hieling	ˈhiːlɪŋ
+loving-kindness	Lafing-Keindness	ˌlʌvɪŋˈkaɪndnəs
+guided meditation	Geided Meditation	ˈɡaɪdɪd ˌmɛdɪˈteɪʃən
+backlog	Bäcklog	ˈbæklɒɡ
+review	Riefjuh	rɪˈvjuː
+meeting	Mieting	ˈmiːtɪŋ
+deadline	Dedlein	ˈdɛdlaɪn
+stakeholder	Stäikhohlder	ˈsteɪkhəʊldə
+feature	Fietscher	ˈfiːtʃə
+release	Rielies	rɪˈliːs
+rollout	Rohlaut	ˈrəʊlaʊt
+update	Apdäit	ˈʌpdeɪt
+download	Daunlohd	ˈdaʊnləʊd
+upload	Aplohd	ˈʌpləʊd
+=User	Juser	ˈjuːzə
+team	Tiem	tiːm
+workshop	Wörkschop	ˈwɜːkʃɒp
+business	Bissness	ˈbɪznəs
+manager	Mänätscher	ˈmænɪdʒə
+management	Mänätschment	ˈmænɪdʒmənt
+performance	Performens	pəˈfɔːməns
+tool	Tuhl	tuːl
+toolchain	Tuhltschäin	ˈtuːltʃeɪn
+issue	Ischuh	ˈɪʃuː
+iPhone	Eifohn	ˈaɪfəʊn
+phone	fohn	fəʊn
+smartphone	Smahrtfohn	ˈsmɑːtfəʊn
+iPad	Eipäd	ˈaɪpæd
+online	Onlein	ˌɒnˈlaɪn
+offline	Offlein	ˌɒfˈlaɪn
+software	Softwähr	ˈsɒftwɛə
+app	Äpp	æp
+e-mail	Ihmäil	ˈiːmeɪl
+website	Webseit	ˈwɛbsaɪt
+browser	Brauser	ˈbraʊzə
+cloud	Klaud	klaʊd
+streaming	Strieming	ˈstriːmɪŋ
+podcast	Podkahst	ˈpɒdkɑːst
+YouTube	Juhtjuhb	ˈjuːtjuːb
+WhatsApp	Wottsäpp	ˈwɒtsæp
+Google	Guhgel	ˈɡuːɡəl
+Microsoft	Meikrosoft	ˈmaɪkrəsɒft
+Copilot	Kohpeilott	ˈkəʊpaɪlət
+=OK	okey	ˌəʊˈkeɪ
+cool	Kuhl	kuːl
+fair	Fähr	fɛə
+happy	Häppi	ˈhæpi
+sorry	Sorri	ˈsɒri
+shopping	Schopping	ˈʃɒpɪŋ
+lifestyle	Leifsteil	ˈlaɪfstaɪl
+highlight	Heilait	ˈhaɪlaɪt
+feeling	Fieling	ˈfiːlɪŋ
+baby	Bäibi	ˈbeɪbi
+fan	Fänn	fæn
+job	Dschobb	dʒɒb
+welldone	Welldann	ˌwɛlˈdʌn
+well done	Welldann	ˌwɛlˈdʌn
+=PhD	Pi äidsch die	ˌpiː eɪtʃ ˈdiː
+=FBI	Eff bi ai	ˌɛf biː ˈaɪ
+=IT	Eihtieh	ˌaɪ ˈtiː
+academy	äkädemy	əˈkædəmi
+diamondmind	daiamond meind	ˈdaɪəmənd maɪnd
+Michael Roach	Meikl Rohtsch	ˈmaɪkəl rəʊtʃ
+Scrum	Scram	skrʌm
+=SAFe	Säv	seɪf
+=Safe	Säv	seɪf
+live	leif	laɪv
+life	leif	laɪf
+Framework	Främwörk	ˈfreɪmwɜːk
+Stand-up	Sdändab	ˈstændʌp
+game	Gähm	ɡeɪm
+Small Talk	Smohltohk	ˈsmɔːl tɔːk
+Step by step	Stepp bai Stepp	ˌstɛp baɪ ˈstɛp
+Coaches	Kohtsches	ˈkəʊtʃɪz
+Talkpartner	Tohkpartner	ˈtɔːkpɑːtnə
+chat	Tschät	tʃæt
+Videochat	Videotschät	ˈvɪdiəʊtʃæt
+=O.K.	okey	ˌəʊˈkeɪ
+=K.O.	Kah Oh	kaː oː
+=IP	Ei Pih	ˌaɪ ˈpiː
+
+# French
+Déjà-vu	Deschawü	deʒa vy
+Rendezvous	Rondewu	ʁɑ̃devu
+Fauxpas	Fopah	fo pa
+Faux pas	Fopah	fo pa
+Bonjour	Bonschur	bɔ̃ʒuʁ
+Merci	Märsi	mɛʁsi
+Pardon	Pardong	paʁdɔ̃
+Voilà	Woila	vwala
+C'est la vie	Sä la wih	sɛ la vi
+Bon appétit	Bon appetit	bɔn apeti
+Savoir-vivre	Sawoar-wiw	savwaʁ vivʁ
+Laissez-faire	Lässe-fähr	lɛse fɛʁ
+par excellence	par Exselangs	paʁ ɛksɛlɑ̃s
+Raison d'être	Räsong dätr	ʁɛzɔ̃ dɛtʁ
+Carte blanche	Kart blangsch	kaʁt blɑ̃ʃ
+Tête-à-tête	Tät-a-tät	tɛt a tɛt
+Haute Couture	Ot Kutür	ot kutyʁ
+Haute Cuisine	Ot Küisihn	ot kɥizin
+Bon vivant	Bong wiwang	bɔ̃ vivɑ̃
+Esprit	Esprih	ɛspʁi
+Ennui	Angnüi	ɑ̃nɥi
+Ressentiment	Resontimo	ʁəsɑ̃timɑ̃
+Grand Prix	Grand Prie	ɡʁɑ̃ pʁi
+Crème brûlée	Kräm brüleh	kʁɛm bʁyle
+Mousse au Chocolat	Muss o Schokola	mus o ʃɔkɔla
+Café au Lait	Kafe o Lä	kafe o lɛ
+Gourmet	Gurmeh	ɡuʁmɛ
+Engagement	Angaschmo	ɑ̃ɡaʒmɑ̃
+Abonnement	Abonnmo	abɔnmɑ̃
+Accessoire	Akzessoar	aksɛswaʁ
+Bourgeoisie	Burschoasie	buʁʒwazi
+Avantgarde	Awangarde	avɑ̃ɡaʁd
+
+# Croissant: no German spelling sounds right, read as written (IPA kʁwasɑ̃)
+
+# Italian, Spanish
+Gnocchi	Njokki	ˈɲɔkki
+Bruschetta	Brusketta	brusˈketta
+Focaccia	Fokatscha	foˈkattʃa
+Chianti	Kianti	ˈkjanti
+Lasagne	Lasanje	laˈzaɲɲe
+Bolognese	Bolonjese	boloɲˈɲeːse
+Cappuccino	Kaputschino	kapputˈtʃiːno
+Ciao	Tschau	ˈtʃaːo
+Paella	Paelja	paˈeʎa
+Tortilla	Tortija	torˈtiʎa
+Quesadilla	Kesadija	kesaˈðiʎa
+Jalapeño	Chalapenjo	xalaˈpeɲo
+Señor	Senjor	seˈɲor
+Señora	Senjora	seˈɲora
+mañana	manjana	maˈɲana
+
+# Tibetan / Sanskrit names and terms in Latin letters (German reading: y→j, ch→tsch, sh→sch, v→w)
+# Lojong is in pronounce.tsv (all books, also English): lo dschong
+Geshe	Gesche
+Rakshita	Rakschita
+Atisha	Atischa
+Yang Gunpa	Jang Gunpa
+Gyeltsen	Gjeltsen
+Gyaltsen	Gjaltsen
+Rinpoche	Rinpotsche
+Bodhisattva	Bodhisattwa
+Chekawa	Tschekawa
+Gyalwa	Gjalwa
+Gyalwang	Gjalwang
+Dorje	Dordsche
+Yeshe	Jesche
+Konchok	Köntschok
+Tarchin	Tartschin
+Manjushri	Mandschuschri
+Bodhichitta	Bodhitschitta
+Shantideva	Schantidewa
+Chandrakirti	Tschandrakirti
+Nagarjuna	Nagardschuna
+Dargye	Dargje
+Charya	Tscharja
+Je Tsongkapa	Dsche Tsongkapa
+Jetsun	Dschetsün
+Sakya	Sakja
+Changkya	Tschangkja
+Muchen	Mutschen
+Ngulchu	Ngultschu
+Yunten	Jünten
+Mahayana	Mahajana
+Madhyamika	Madjamika
+Madhyamaka	Madjamaka
+Prajnya	Pradschnja
+Chitta	Tschitta
+Vinaya	Winaja
+Maitreya	Maitreja
+Avatara	Awatara
+Svatantrika	Swatantrika
+Vaibhashika	Waibaschika
+Yamari	Jamari
+Gyatso	Gjatso
+Gyaltsab	Gjaltsab
+Sanggye	Sangje
+Punye	Punje
+Abhisamaya	Abhisamaja
+
+# Only if the German model reads them wrongly (remove the # to use a line):
+#Restaurant	Restorang	ʁɛstoˈʁɑ̃ː
+#Garage	Garasche	ɡaˈʁaːʒə
+#Etage	Etasche	eˈtaːʒə
+#Genre	Schonre	ˈʒɑ̃ːʁə
+#Journal	Schurnal	ʒʊʁˈnaːl
+#Journalist	Schurnalist	ʒʊʁnaˈlɪst
+#Ingenieur	Inschenjör	ɪnʒeˈni̯øːɐ̯
+#Chauffeur	Schoför	ʃɔˈføːɐ̯
+#Chance	Schangse	ˈʃɑ̃ːsə
+#Nuance	Nüangse	nyˈɑ̃ːsə
+#Renaissance	Rönessangs	ʁənɛˈsɑ̃ːs
+#Jalousie	Schalusie	ʒaluˈziː
+#Portemonnaie	Portmonee	pɔʁtmɔˈneː
+#Toilette	Toalette	to̯aˈlɛtə
+#Saison	Säsong	zɛˈzɔ̃ː
+#Champagne	Schampanje	ʃɑ̃ˈpanjə
+#Chef	Schäf	ʃɛf
+#Bonbon	Bongbong	bɔŋˈbɔŋ
+#Cousin	Kusäng	kuˈzɛ̃ː
+#Cousine	Kusine	kuˈziːnə
+#Baguette	Bagett	baˈɡɛt
+#Zucchini	Zukini	tsʊˈkiːni

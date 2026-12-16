@@ -1,0 +1,71 @@
+# German abbreviations: abbreviation<TAB>spoken form. Spaces after inner dots are optional ("z.B." = "z. B.").
+# Special cases (S. before a number, Nr., Fr., St., units) are handled in text_prep.py.
+z. B.	zum Beispiel
+d. h.	das heißt
+u. a.	unter anderem
+bzw.	beziehungsweise
+usw.	und so weiter
+etc.	et cetera
+ca.	circa
+vgl.	vergleiche
+s. o.	siehe oben
+s. u.	siehe unten
+ggf.	gegebenenfalls
+evtl.	eventuell
+inkl.	inklusive
+exkl.	exklusive
+bspw.	beispielsweise
+Bsp.	Beispiel
+v. a.	vor allem
+max.	maximal
+sog.	sogenannt
+u. ä.	und Ähnliches
+o. ä.	oder Ähnliches
+u. U.	unter Umständen
+z. T.	zum Teil
+i. d. R.	in der Regel
+m. E.	meines Erachtens
+o. g.	oben genannt
+u. v. m.	und vieles mehr
+zzgl.	zuzüglich
+allg.	allgemein
+insb.	insbesondere
+eigtl.	eigentlich
+ebd.	ebenda
+ff.	folgende
+Anm.	Anmerkung
+Hrsg.	Herausgeber
+Übers.	Übersetzung
+übers.	übersetzt
+Bd.	Band
+Bde.	Bände
+Kap.	Kapitel
+Abb.	Abbildung
+Tab.	Tabelle
+Mio.	Millionen
+Mrd.	Milliarden
+Std.	Stunden
+Min.	Minuten
+Sek.	Sekunden
+Dr.	Doktor
+Prof.	Professor
+Hr.	Herr
+Str.	Straße
+geb.	geboren
+gest.	gestorben
+ehem.	ehemals
+Ehrw.	Ehrwürdiger
+v. Chr.	vor Christus
+n. Chr.	nach Christus
+Jan.	Januar
+Feb.	Februar
+Mär.	März
+Apr.	April
+Jun.	Juni
+Jul.	Juli
+Aug.	August
+Sep.	September
+Sept.	September
+Okt.	Oktober
+Nov.	November
+Dez.	Dezember

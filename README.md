@@ -372,6 +372,7 @@ dann erscheint der Link wieder.
 - 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
 - 16.12.: Englisch: Beträge mit Tausendertrennzeichen ($2,784, $12,000) werden richtig gelesen (two thousand, seven hundred and eighty-four dollars).
 - 22.12.: Lange Kapitel werden nach jedem Absatz geteilt, auch vor einer Überschrift; eine Überschrift und ihr erster Absatz bleiben zusammen. Ein letzter Teil unter einem Fünftel von --max-minutes kommt zum vorigen Teil.
+- 22.12.: Aussprachehinweise: Namen von Schriftstellern und Philosophen (Shakespeare, Montaigne, Voltaire, Galiani …) und ältere französische Lehnwörter (Raffinement, Corpsstudent, Etiquette, Ouverture).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.
 - 16.12.: Ein ganzer Satz in Großbuchstaben (Überschrift „LEKTÜRE FÜNF“) wird als Wörter gelesen, nicht

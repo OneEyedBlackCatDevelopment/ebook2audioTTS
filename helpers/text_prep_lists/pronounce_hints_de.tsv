@@ -142,6 +142,56 @@ Avantgarde	Awangarde	avɑ̃ɡaʁd
 
 # Croissant: no German spelling sounds right, read as written (IPA kʁwasɑ̃)
 
+# Names of writers and philosophers (English, French, Italian)
+# Not listed because they are also German words: Locke, Sand (mark them in the book with lang="en" / "fr")
+Shakespeare	Schäkspier	ˈʃeɪkspɪə
+Byron	Beiren	ˈbaɪrən
+Byronisch	Beirenisch	ˈbaɪrənɪʃ
+Shelley	Schelli	ˈʃɛli
+Bentham	Bänntem	ˈbɛnθəm
+Berkeley	Barkli	ˈbɑːkli
+Hume	Juhm	hjuːm
+Hobbes	Hobbs	hɒbz
+Spencer	Spenser	ˈspɛnsə
+Carlyle	Karleil	kɑːˈlaɪl
+Montaigne	Mongtänj	mɔ̃tɛɲ
+Molière	Moljähr	mɔljɛʁ
+Balzac	Balsack	balzak
+Stendhal	Stangdal	stɛ̃dal
+Henri Beyle	Angrie Bäll	ɑ̃ʁi bɛl
+Bayle	Bäll	bɛl
+Saint-Evremond	Säng-Ewremong	sɛ̃t evʁəmɔ̃
+Sainte-Beuve	Säng-Böw	sɛ̃t bœv
+Michelet	Mischelä	miʃlɛ
+Taine	Tähn	tɛn
+Renan	Renang	ʁənɑ̃
+Comte	Kongt	kɔ̃t
+Diderot	Didroh	didʁo
+Voltaire	Woltähr	vɔltɛʁ
+Helvétius	Elwesjüs	ɛlvesjys
+Staël	Stall	stal
+Epinay	Epinäh	epinɛ
+Guyon	Güjong	ɡɥijɔ̃
+Musset	Müsseh	mysɛ
+Delacroix	Delakroa	dəlakʁwa
+Flaubert	Flobähr	flobɛʁ
+George Sand	Schorsch Sang	ʒɔʁʒ sɑ̃d
+Rousseau	Russo	ʁuso
+Madame de Lambert	Madamm de Langbähr	madam də lɑ̃bɛʁ
+Monsieur	Mössjöh	məsjø
+Galiani	Galjani	ɡaˈljaːni
+Macchiavell	Makkiawell	makjaˈvɛlli
+Cagliostro	Kaljostro	kaʎˈʎɔstro
+Chiaja	Kiaja	ˈkjaːja
+Sacchetti	Sakketti	sakˈketti
+Boscovich	Boskowitsch	ˈbɔskovitʃ
+
+# Loan words from French in older German texts
+Raffinement	Raffinemang	ʁafinmɑ̃
+Corpsstudent	Kohrstudent	ˈkoːɐ̯ʃtuˌdɛnt
+Etiquette	Etikette	etikɛt
+Ouverture	Uwertüre	uvɛʁtyʁ
+
 # Italian, Spanish
 Gnocchi	Njokki	ˈɲɔkki
 Bruschetta	Brusketta	brusˈketta

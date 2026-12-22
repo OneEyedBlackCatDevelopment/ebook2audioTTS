@@ -7,7 +7,7 @@
   <span data-speaker="Hiob"> in the text; older books with <span data-voice="english_male_1"> work too.
   <span data-speed="0.85"> reads a single word slowly (see prepare_ebook.readme).
   -v, -H and --voice-map override the book (with a warning). The EPUB itself is never changed.
-- One MP3 per chapter; chapters longer than --max-minutes are split at a paragraph.
+- One MP3 per chapter; chapters longer than --max-minutes are split at a paragraph or heading.
 - Splits are planned in advance from the text length, so file numbers are the same
   in --dry-run, in partial runs (--chapters) and in a full run.
 - Headings are read by a separate voice, with a pause before and after.
@@ -641,8 +641,8 @@ def plan_files(chapters, args):
         parts, current, current_len, last_kind = [], [], 0.0, None
         for index, (kind, text) in enumerate(chapter["blocks"]):
             est = estimate_seconds(kind, text, args)
-            # split only before a text block, never directly after a heading
-            if kind == "text" and last_kind == "text" and current and current_len + est > limit:
+            # split before a text block or a heading, never directly after a heading
+            if last_kind == "text" and current and current_len + est > limit:
                 parts.append((current, current_len))
                 current, current_len = [], 0.0
             current.append(index)

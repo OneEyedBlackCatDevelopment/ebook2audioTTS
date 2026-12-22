@@ -7,7 +7,7 @@
   <span data-speaker="Hiob"> in the text; older books with <span data-voice="english_male_1"> work too.
   <span data-speed="0.85"> reads a single word slowly (see prepare_ebook.readme).
   -v, -H and --voice-map override the book (with a warning). The EPUB itself is never changed.
-- One MP3 per chapter; chapters longer than --max-minutes are split at a paragraph or heading.
+- One MP3 per chapter; chapters longer than --max-minutes are split after a paragraph (never between a heading and its first paragraph).
 - Splits are planned in advance from the text length, so file numbers are the same
   in --dry-run, in partial runs (--chapters) and in a full run.
 - Headings are read by a separate voice, with a pause before and after.
@@ -634,22 +634,35 @@ def estimate_seconds(kind, text, args):
 
 
 def plan_files(chapters, args):
-    """Decide up front which blocks go into which file, so numbering never changes."""
+    """Decide up front which blocks go into which file, so numbering never changes.
+
+    Headings and the first paragraph after them count as one unit: a file may end before a heading
+    or after any paragraph, never between a heading and its first paragraph. A very short last
+    part (under a fifth of --max-minutes) is added to the part before it."""
     limit = args.max_minutes * 60
     files = []
     for chapter_number, chapter in enumerate(chapters, 1):
-        parts, current, current_len, last_kind = [], [], 0.0, None
+        units, unit = [], []                       # [(indices, seconds)]
         for index, (kind, text) in enumerate(chapter["blocks"]):
-            est = estimate_seconds(kind, text, args)
-            # split before a text block or a heading, never directly after a heading
-            if last_kind == "text" and current and current_len + est > limit:
+            unit.append((index, estimate_seconds(kind, text, args)))
+            if kind == "text":                     # a unit ends with its first paragraph
+                units.append(unit)
+                unit = []
+        if unit:
+            units.append(unit)
+        parts, current, current_len = [], [], 0.0
+        for unit in units:
+            unit_len = sum(sec for _, sec in unit)
+            if current and current_len + unit_len > limit:
                 parts.append((current, current_len))
                 current, current_len = [], 0.0
-            current.append(index)
-            current_len += est
-            last_kind = kind
+            current += [i for i, _ in unit]
+            current_len += unit_len
         if current:
             parts.append((current, current_len))
+        if len(parts) > 1 and parts[-1][1] < limit / 5:
+            (a, a_len), (b, b_len) = parts[-2], parts[-1]
+            parts[-2:] = [(a + b, a_len + b_len)]
         for part_number, (indices, seconds) in enumerate(parts, 1):
             files.append({
                 "chapter_number": chapter_number,

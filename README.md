@@ -270,6 +270,7 @@ ebook2video buch.epub -l de --dry-run                       # Plan + Prüfung vo
 ebook2video buch.epub -l de --testrun                       # erste Minute je Kapitel, je ein Video, nicht zusammengefügt
 ebook2video buch_tts.epub buch_original.epub -l de --per-chapter
 ebook2video buch_tts.epub buch_original.epub -l de --upload unlisted --playlist "Titel"
+ebook2video buch_tts.epub -l de --upload unlisted --youtube-login-first  # Anmeldung gleich am Anfang
 ebook2video buch_tts.epub -l de --from-step upload --upload  # nur hochladen, Video ist fertig
 ```
 
@@ -282,13 +283,16 @@ Schritte (Logbuch in `output/<Buch>/workflow.log`):
 | 3 | frames | `Videobilder/`: ein Full-HD-Bild (1920×1080) pro Untertitel |
 | 4 | videos | `Videos/`: ein MP4 pro MP3 |
 | 5 | join | `finalvideo/`: ein Video fürs Buch bzw. pro Kapitel (`--per-chapter`) + SRT + `kapitel*.txt`; länger als `--max-hours` (Standard 10): mehrere etwa gleich lange Videos, nur zwischen Kapiteln geschnitten („… - Teil 1“, „kapitel - Teil 1.txt“; z. B. 11 h → 2 × 5,5 h) |
-| 6 | upload | nur mit `--upload`: alles aus `finalvideo/` zu YouTube |
+| 6 | upload | nur mit `--upload`: alles aus `finalvideo/` zu YouTube; die Anmeldung kommt erst hier, die Videos entstehen also immer |
 
 - Zweites EPUB (Original) optional: dessen Text und Illustrationen erscheinen im Video, gesprochen wird
   das erste. Satzzeichen werden beim Abgleich ignoriert (nur Buchstaben/Ziffern zählen).
 - `--testrun`: Ergebnis in `output/<Buch>/testrun/Videos/`, kein Zusammenfügen, kein Upload.
 - `--dry-run`: zeigt Einstellungen, Stimmen, geplante Dateien, Schritte und prüft die Werkzeuge; erzeugt nichts.
 - `--from-step srt|frames|videos|join|upload`: ab einem Schritt weitermachen.
+- `--youtube-login-first` (nur mit `--upload`): bei YouTube gleich am Anfang anmelden, solange man am
+  Rechner sitzt. Klappt die Anmeldung nicht, werden die Videos trotzdem erzeugt, nur der Upload
+  entfällt; der Befehl zum späteren Hochladen wird angezeigt.
 - Alle anderen Optionen gehen an ebook2audio (`-l`, `-e`, `-v`, `--chapters` …).
 
 Design der Videobilder (`helpers/video_frames.py`): dunkler Verlauf mit weichem Rand; oben Buch in
@@ -306,6 +310,11 @@ OAuth-Client „Desktop-App“, JSON als `~/ebook2audio/youtube/client_secret.js
 einen Link im Windows-Browser öffnen und erlauben; das Token liegt dann in
 `~/ebook2audio/youtube/youtube_token.json`. Im Testmodus der App läuft es nach etwa einer Woche ab,
 dann erscheint der Link wieder.
+
+- Anmeldung höchstens 10 Minuten: kommt bis dahin keine Antwort von Google oder keine Anmeldung im
+  Browser, endet sie mit „ERROR: YouTube login timed out after 10 minutes“. Die fertigen Videos
+  bleiben in `finalvideo/`; mit `--from-step upload` später nur hochladen. Passiert das immer
+  wieder: `youtube_token.json` löschen und neu anmelden.
 
 - Titel = Dateiname; Beschreibung = optional `--description`-Text + Kapitelliste
   (Zeitstempel → YouTube-Kapitelmarken, ab drei Einträgen); Untertitel werden mit hochgeladen.
@@ -372,6 +381,7 @@ dann erscheint der Link wieder.
 - 16.12.: `--list-voices`: alle Stimmen mit Geschlecht, Sprache und Quelle, dazu die Plätze male_1 … female_4.
 - 16.12.: Englisch: Beträge mit Tausendertrennzeichen ($2,784, $12,000) werden richtig gelesen (two thousand, seven hundred and eighty-four dollars).
 - 22.12.: Lange Kapitel werden nach jedem Absatz geteilt, auch vor einer Überschrift; eine Überschrift und ihr erster Absatz bleiben zusammen. Ein letzter Teil unter einem Fünftel von --max-minutes kommt zum vorigen Teil.
+- 22.12.: ebook2video: YouTube-Anmeldung erst beim Upload, die Videos entstehen also immer; `--youtube-login-first` meldet am Anfang an (scheitert sie, entfällt nur der Upload); Anmeldung höchstens 10 Minuten, danach eindeutiger Fehler.
 - 22.12.: Aussprachehinweise: Namen von Schriftstellern und Philosophen (Shakespeare, Montaigne, Voltaire, Galiani …) und ältere französische Lehnwörter (Raffinement, Corpsstudent, Etiquette, Ouverture).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.

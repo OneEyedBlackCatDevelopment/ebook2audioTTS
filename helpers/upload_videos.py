@@ -26,7 +26,15 @@ LANGUAGES = {"de": "de", "en": "en"}
 RETRY_STATUS = {500, 502, 503, 504}
 
 
+LOGIN_TIMEOUT = 600   # seconds: token refresh and browser login together
+
+
+class LoginTimeout(Exception):
+    pass
+
+
 def youtube_service(client_secret, token_file):
+    """Logged-in YouTube API. Gives up after LOGIN_TIMEOUT with a clear error (exit code 3)."""
     try:
         from google.auth.transport.requests import Request
         from google.oauth2.credentials import Credentials
@@ -35,23 +43,44 @@ def youtube_service(client_secret, token_file):
     except ImportError:
         sys.exit("Missing packages. Install them with:\n"
                  "  bash ~/ebook2audio/install_ebook2audio.sh")
-    creds = None
-    if os.path.isfile(token_file):
-        creds = Credentials.from_authorized_user_file(token_file, SCOPES)
-    if creds and creds.expired and creds.refresh_token:
-        try:
-            creds.refresh(Request())
-        except Exception:
-            creds = None  # e.g. refresh token expired: log in again
-    if not creds or not creds.valid:
-        if not os.path.isfile(client_secret):
-            sys.exit(f"No OAuth client file at {client_secret} (see ~/ebook2audio/prepare_ebook.readme, section YouTube upload).")
-        flow = InstalledAppFlow.from_client_secrets_file(client_secret, SCOPES)
-        print("Open the link below in your browser (Windows is fine), log in and allow access.")
-        creds = flow.run_local_server(port=8085, open_browser=False)
-        with open(token_file, "w") as f:
-            f.write(creds.to_json())
-        os.chmod(token_file, 0o600)
+    import signal
+
+    def give_up(signum, frame):
+        raise LoginTimeout()
+
+    print("Logging in to YouTube ...", flush=True)
+    old = signal.signal(signal.SIGALRM, give_up)
+    signal.alarm(LOGIN_TIMEOUT)
+    try:
+        creds = None
+        if os.path.isfile(token_file):
+            creds = Credentials.from_authorized_user_file(token_file, SCOPES)
+        if creds and creds.expired and creds.refresh_token:
+            try:
+                creds.refresh(Request())
+            except LoginTimeout:
+                raise
+            except Exception:
+                creds = None  # e.g. refresh token expired: log in again
+        if not creds or not creds.valid:
+            if not os.path.isfile(client_secret):
+                sys.exit(f"No OAuth client file at {client_secret} (see ~/ebook2audio/prepare_ebook.readme, section YouTube upload).")
+            flow = InstalledAppFlow.from_client_secrets_file(client_secret, SCOPES)
+            print(f"Open the link below in your browser (Windows is fine), log in and allow access.\n"
+                  f"Waiting up to {LOGIN_TIMEOUT // 60} minutes for the login ...", flush=True)
+            creds = flow.run_local_server(port=8085, open_browser=False)
+            with open(token_file, "w") as f:
+                f.write(creds.to_json())
+            os.chmod(token_file, 0o600)
+    except LoginTimeout:
+        print(f"\nERROR: YouTube login timed out after {LOGIN_TIMEOUT // 60} minutes "
+              "(no answer from Google, or no login in the browser).\n"
+              f"  If it keeps happening: delete {token_file} and log in again.", file=sys.stderr, flush=True)
+        sys.exit(3)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+    print("YouTube login done.", flush=True)
     return build("youtube", "v3", credentials=creds)
 
 
@@ -96,6 +125,7 @@ def upload_file(request, label):
 
 
 def main():
+    sys.stdout.reconfigure(line_buffering=True)   # the login link must show at once
     parser = argparse.ArgumentParser(
         prog="upload_videos",
         description="Upload the videos in <folder>/finalvideo to YouTube with subtitles and chapters.")

@@ -26,6 +26,7 @@ if __name__ == "__main__":
     engine_switch.switch(__file__)           # continue in ~/ebook2audio/tts-engine/<engine>/.venv
 
 import argparse
+import shlex
 import subprocess
 import time
 
@@ -156,7 +157,10 @@ def main():
                              "only between chapters (default: 10; 0 = one video however long)")
     parser.add_argument("--upload", choices=["private", "unlisted", "public"], nargs="?", const="private",
                         help="upload the result to YouTube with this visibility, default private "
-                             "(login is checked at the start)")
+                             "(login at the end; the videos are made in any case)")
+    parser.add_argument("--youtube-login-first", action="store_true",
+                        help="with --upload: log in to YouTube before the work starts (be at the computer); "
+                             "if the login fails, the videos are still made and only the upload is left out")
     parser.add_argument("--playlist", help="with --upload: add the videos to a new playlist with this name")
     parser.add_argument("--description", help="with --upload: text file placed at the top of the description")
     parser.add_argument("--retries", type=int, default=3,
@@ -233,9 +237,23 @@ def main():
         sys.exit(f"File not found: {args.description}")
     if (args.playlist or args.description) and not args.upload:
         sys.exit("--playlist and --description need --upload")
-    if args.upload:  # log in now, while someone is at the computer, not at the end of the night
-        if subprocess.run([sys.executable, os.path.join(HERE, "helpers", "upload_videos.py"), outdir, "--login"]).returncode:
-            sys.exit("YouTube login failed, nothing started.")
+    if args.youtube_login_first and not args.upload:
+        sys.exit("--youtube-login-first needs --upload")
+    again, skip = [], False
+    for item in sys.argv[1:]:          # the same command, starting at the upload step
+        if skip:
+            skip = False
+        elif item == "--from-step":
+            skip = True
+        elif item != "--youtube-login-first" and not item.startswith("--from-step="):
+            again.append(item)
+    upload_later = "  Upload later: ebook2video " + shlex.join(again + ["--from-step", "upload"])
+    if args.youtube_login_first:  # optional: log in while someone is at the computer; never blocks the videos
+        login = subprocess.run([sys.executable, os.path.join(HERE, "helpers", "upload_videos.py"), outdir, "--login"])
+        if login.returncode:
+            print("\nERROR: YouTube login failed" + (" (timeout)" if login.returncode == 3 else "")
+                  + ". The videos are made anyway, the upload is left out.\n" + upload_later + "\n", flush=True)
+            args.upload = None
 
     start = STEPS.index(args.from_step)
     began = time.time()
@@ -277,8 +295,10 @@ def main():
             upload = [outdir, "-p", args.upload, "-l", language]
             upload += ["--playlist", args.playlist] if args.playlist else []
             upload += ["-d", args.description] if args.description else []
-            if run("upload", "upload_videos.py", upload, log):
-                sys.exit("upload_videos failed")
+            code = run("upload", "upload_videos.py", upload, log)
+            if code:
+                sys.exit(f"\nERROR: upload failed{' (YouTube login timed out)' if code == 3 else ''}. "
+                         f"The videos are finished: {os.path.abspath(os.path.join(outdir, 'finalvideo'))}\n" + upload_later)
 
         line = f"[{stamp()}] ALL DONE in {(time.time() - began) / 3600:.1f} h"
         print(f"\n{line}\nResult: {os.path.abspath(os.path.join(outdir, 'finalvideo'))}")

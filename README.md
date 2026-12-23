@@ -384,6 +384,7 @@ dann erscheint der Link wieder.
 - 22.12.: Lange Kapitel werden nach jedem Absatz geteilt, auch vor einer Überschrift; eine Überschrift und ihr erster Absatz bleiben zusammen. Ein letzter Teil unter einem Fünftel von --max-minutes kommt zum vorigen Teil.
 - 22.12.: ebook2video: YouTube-Anmeldung erst beim Upload, die Videos entstehen also immer; `--youtube-login-first` meldet am Anfang an (scheitert sie, entfällt nur der Upload); Anmeldung höchstens 10 Minuten, danach eindeutiger Fehler.
 - 23.12.: Gemischte Brüche „1½“ → eineinhalb, „2¾“ → zweidreiviertel; Bereiche mit Einheit „25–30 cm“ → … bis … Zentimeter (auch „1–1½ cm“).
+- 24.12.: Prompt (prepare_ebook.readme): Tabellen immer als Bild einfügen und danach zeilen- oder spaltenweise als Text mit „.“ nach jeder Zelle; Sternchen-Trenner („* * *“) entfernen.
 - 22.12.: Aussprachehinweise: Namen von Schriftstellern und Philosophen (Shakespeare, Montaigne, Voltaire, Galiani …) und ältere französische Lehnwörter (Raffinement, Corpsstudent, Etiquette, Ouverture).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.

@@ -70,7 +70,8 @@ Only add what is described below.
 DO NOT CHANGE THE WORDING. Do not translate, shorten, summarize, correct or rephrase anything,
 except for the fixes for reading aloud in points 5, 7, 8 and 9.
 Remove things that should not be read aloud: footnote reference numbers, page numbers,
-"back to top" or navigation links, and the printed table of contents (the whole page; remove it
+"back to top" or navigation links, scene breaks made of stars ("* * *", read as "Stern"),
+and the printed table of contents (the whole page; remove it
 from the spine, the manifest and the navigation too, so the EPUB stays valid).
 Remove advertising at the end of the book (other books of the author or publisher) and everything
 after it, including legal notes, disclaimer and imprint. The book ends with its last real chapter.
@@ -156,6 +157,16 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    the book's language would read wrongly: mark them with the language,
      <span lang="en" xml:lang="en">Oscar Wilde</span>
    Only for clear cases; common loan words (Team, Meeting, Job) are not marked.
+
+6. Tables (HTML tables are not read aloud by the program):
+   - Always keep every table as a picture: render the table to a PNG (images/tabelle-1.png, ...),
+     put it at the place of the table (<figure><img .../></figure>, also in the manifest), so the
+     video shows it.
+   - After the picture add one paragraph with the text to read: row by row, or column by column where
+     the columns belong together (e.g. lists of opposites like "aktiv / passiv / neutral").
+     Put "." after every cell: "aktiv. Eins. plus. Wärme. ..."
+     Write symbols and digits as words: + plus, - minus, ∞ unendlich, 1 Eins.
+     Leave out symbols that cannot be said (☉ ☽ ☿).
 
 9. Book errors that break the markup: a missing closing quotation mark may be added where the quote
    clearly ends (end of the paragraph or sentence). List each one.

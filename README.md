@@ -165,7 +165,8 @@ Warnungen (bei `--dry-run` und `--show-text` mit Beispiel, beim normalen Lauf ku
 | Striche | „1708 – 1757“ → bis; „7 - 3 = 4“ → minus (nur mit „=“ in der Zeile); „-5 °C“ → minus; „– wie immer –“ → Pause |
 | Datum | „am 3. 5. 1998“ → am dritten fünften …; „3.-4. Mai“ → dritter bis vierter Mai; „3/5/1998“ → drei Schrägstrich fünf … |
 | Jahrhundert | „im 3.-4. Jh.“ → im dritten bis vierten Jahrhundert; „des 3. Jhdt.“ → des dritten Jahrhunderts; „v./n. Chr.“ |
-| Einheiten | nach Zahl ausgeschrieben (5 km, 1 Std. → eine Stunde, 20 m², 100 km/h, 3 MB); einbuchstabige buchstabiert („9 g“ → neun geh) |
+| Einheiten | nach Zahl ausgeschrieben (5 km, 1 Std. → eine Stunde, 20 m², 100 km/h, 3 MB); Bereich „25–30 cm“ → fünfundzwanzig bis dreißig Zentimeter; einbuchstabige buchstabiert („9 g“ → neun geh) |
+| Brüche | „½“ → ein halb, „1½ cm“ → eineinhalb Zentimeter, „2¾“ → zweidreiviertel, „3⅓“ → drei ein Drittel (Englisch „one and a half“) |
 | Hochzahlen | „m⁴“, „m^4“ → em hoch vier; „x^n“ → iks hoch enn |
 | Abkürzungen | Liste `abbreviations_de.tsv` (z. B., Dr., usw. …); „S. 23“ → Seite, „S. 206–217“ → Seite … bis …; „S. Müller“ → Ess Müller; „Gartenstr.“ → Gartenstraße, „Str.“ → Straße |
 | Großbuchstaben | kein Vokal oder nicht aussprechbar → buchstabiert (BMW, MDMA); sonst Wort (ADAM, NATO); über 5 Buchstaben immer Wort; Liste `acronyms_de.tsv` (EU, USA, ORF, WLAN …) |
@@ -382,6 +383,7 @@ dann erscheint der Link wieder.
 - 16.12.: Englisch: Beträge mit Tausendertrennzeichen ($2,784, $12,000) werden richtig gelesen (two thousand, seven hundred and eighty-four dollars).
 - 22.12.: Lange Kapitel werden nach jedem Absatz geteilt, auch vor einer Überschrift; eine Überschrift und ihr erster Absatz bleiben zusammen. Ein letzter Teil unter einem Fünftel von --max-minutes kommt zum vorigen Teil.
 - 22.12.: ebook2video: YouTube-Anmeldung erst beim Upload, die Videos entstehen also immer; `--youtube-login-first` meldet am Anfang an (scheitert sie, entfällt nur der Upload); Anmeldung höchstens 10 Minuten, danach eindeutiger Fehler.
+- 23.12.: Gemischte Brüche „1½“ → eineinhalb, „2¾“ → zweidreiviertel; Bereiche mit Einheit „25–30 cm“ → … bis … Zentimeter (auch „1–1½ cm“).
 - 22.12.: Aussprachehinweise: Namen von Schriftstellern und Philosophen (Shakespeare, Montaigne, Voltaire, Galiani …) und ältere französische Lehnwörter (Raffinement, Corpsstudent, Etiquette, Ouverture).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.

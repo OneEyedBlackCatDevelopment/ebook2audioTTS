@@ -684,6 +684,23 @@ FRACTIONS_EN = {2: "one half", 3: "one third", 4: "one quarter", 5: "one fifth",
 FRACTION_CHARS = {"½": 2, "⅓": 3, "¼": 4, "⅕": 5, "⅙": 6, "⅐": 7, "⅛": 8, "⅑": 9, "⅒": 10}
 
 
+def mixed_number(whole, char, lang):
+    """1½ -> eineinhalb / one and a half; 2¾ -> zweidreiviertel / two and three quarters; 3⅓ -> drei ein Drittel."""
+    if lang == "de":
+        joined = {"½": "einhalb", "¼": "einviertel", "¾": "dreiviertel"}
+        head = "ein" if whole == "1" else cardinal(whole, lang, False)
+        return head + joined[char] if char in joined else head + " " + FRACTIONS_DE[FRACTION_CHARS[char]]
+    part = {"½": "a half", "¼": "a quarter", "¾": "three quarters"}.get(char) or FRACTIONS_EN[FRACTION_CHARS[char]]
+    return cardinal(whole, lang, False) + " and " + part
+
+
+def unit_plural(unit, lang):
+    if lang == "de":
+        word = UNITS_DE[unit][0]
+        return PLURAL_DE.get(word, word)
+    return UNITS_EN[unit]
+
+
 def digit_strings(t):
     """Numbers read digit by digit: ISBN 978-3-16-148410-0, phone numbers +43 676 1234567 (plus vier drei ...)."""
     lang = t.lang
@@ -759,10 +776,18 @@ def numbers_and_dates(t):
     # 24/7 and 50/50 without "slash"
     t.sub(r"(?<![\d/])24/7(?![\d/])", lambda m, b, a: "vierundzwanzig sieben" if de else "twenty-four seven")
     t.sub(r"(?<![\d/])50/50(?![\d/])", lambda m, b, a: "fünfzig fünfzig" if de else "fifty-fifty")
-    # simple fractions 1/2 ... 1/10 and their characters ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒
+    # simple fractions 1/2 ... 1/10 and their characters ½ ⅓ ¼ ⅕ ⅙ ⅐ ⅛ ⅑ ⅒ ¾
+    # mixed numbers: 1½ cm -> eineinhalb Zentimeter, 2¾ -> zweidreiviertel, 3⅓ -> drei ein Drittel
     frac = FRACTIONS_DE if de else FRACTIONS_EN
     t.sub(r"(?<![\d/.,])1/(10|[2-9])(?![\d/])", lambda m, b, a: frac[int(m.group(1))])
+    chars = "".join(FRACTION_CHARS) + "¾"
+    units = UNITS_DE if de else UNITS_EN
+    unit_keys = "|".join(re.escape(k) for k in sorted(units, key=len, reverse=True))
+    t.sub(rf"(?:(?<![\d.,])(\d+(?:[.,]\d+)?)\s*{D}\s*)?(?<![\d.,])(\d+)\s?([{chars}])(?:\s?({unit_keys})(?![\wäöü²³]))?",
+          lambda m, b, a: (number_text(m.group(1), lang) + (" bis " if de else " to ") if m.group(1) else "")
+          + mixed_number(m.group(2), m.group(3), lang) + (" " + unit_plural(m.group(4), lang) if m.group(4) else ""))
     t.sub("[" + "".join(FRACTION_CHARS) + "]", lambda m, b, a: frac[FRACTION_CHARS[m.group(0)]])
+    t.sub("¾", lambda m, b, a: "drei Viertel" if de else "three quarters")
 
     # dates with slashes: 3/5/1998 -> drei Schrägstrich fünf Schrägstrich ...
     slash = " Schrägstrich " if de else " slash "
@@ -833,22 +858,28 @@ def numbers_and_dates(t):
         keys = sorted(UNITS_DE, key=len, reverse=True)
 
         def unit_de(m, before, after):
-            number, unit = m.group(1), m.group(2)
+            start, number, unit = m.group(1), m.group(2), m.group(3)
             word, gender = UNITS_DE[unit]
+            if start:                                                  # 25–30 cm -> fünfundzwanzig bis dreißig Zentimeter
+                return f"{number_text(start, lang)} bis {number_text(number, lang)} {PLURAL_DE.get(word, word)}"
             if number == "1":
                 return ("eine " if gender == "f" else "ein ") + word
             return number_text(number, lang) + " " + PLURAL_DE.get(word, word)
-        t.sub(r"(\d+(?:,\d+)?)\s?(" + "|".join(re.escape(k) for k in keys) + r")(?![\wäöü²³])", unit_de)
+        t.sub(rf"(?:(?<![\d.,])(\d+(?:,\d+)?)\s*{D}\s*)?(\d+(?:,\d+)?)\s?(" + "|".join(re.escape(k) for k in keys)
+              + r")(?![\wäöü²³])", unit_de)
     else:
         keys = sorted(UNITS_EN, key=len, reverse=True)
 
         def unit_en(m, before, after):
-            number, unit = m.group(1), m.group(2)
+            start, number, unit = m.group(1), m.group(2), m.group(3)
             word = UNITS_EN[unit]
+            if start:                                                  # 25–30 cm -> twenty-five to thirty centimeters
+                return f"{number_text(start, lang)} to {number_text(number, lang)} {word}"
             if number == "1":
                 word = SINGULAR_EN.get(word, word[:-1] if word.endswith("s") and " " not in word else word)
             return number_text(number, lang) + " " + word
-        t.sub(r"(\d+(?:\.\d+)?)\s?(" + "|".join(re.escape(k) for k in keys) + r")(?![\w²³])", unit_en)
+        t.sub(rf"(?:(?<![\d.,])(\d+(?:\.\d+)?)\s*{D}\s*)?(\d+(?:\.\d+)?)\s?(" + "|".join(re.escape(k) for k in keys)
+              + r")(?![\w²³])", unit_en)
     t.sub(r"(\d+)\s?([a-zA-Z])(?![\w.])(?=\s|$|[,;:!?)])", lambda m, b, a: (
         number_text(m.group(1), lang) + " " + spell(m.group(2), lang, capital=False)) if
         not (lang != "de" and m.group(2) in "aI") else None)
@@ -1285,6 +1316,10 @@ TESTS_DE = [
     ("Ludwig M. Müller kam.", "Ludwig Em Müller kam."),
     ("Wir sind 24/7 erreichbar, das ist 50/50.", "Wir sind vierundzwanzig sieben erreichbar, das ist fünfzig fünfzig."),
     ("Etwa 1/3 und ½ Liter, dazu ¼ Stunde.", "Etwa ein Drittel und ein halb Liter, dazu ein Viertel Stunde."),
+    ("Eine Rute von 1½ cm Stärke, 2¾ Stunden, 3⅓ Teile und ¾ Liter.",
+     "Eine Rute von eineinhalb Zentimeter Stärke, zweidreiviertel Stunden, drei ein Drittel Teile und drei Viertel Liter."),
+    ("Sie ist etwa 25–30 cm lang, 1–1½ cm dick und liegt 1,20-1,40 km entfernt.",
+     "Sie ist etwa fünfundzwanzig bis dreißig Zentimeter lang, eins bis eineinhalb Zentimeter dick und liegt eins Komma zwanzig bis eins Komma vierzig Kilometer entfernt."),
     ("Am 1/2/2003 war es so.", "Am eins Schrägstrich zwei Schrägstrich zweitausenddrei war es so."),
     ("Im Konfliktmanagement und bei Businessterminen.", "Im Konflikt-Mänätschment und bei Bissness-terminen."),
     ("Das Kundenfeedback im Feedbackgespräch.", "Das Kunden-Fiedbäck im Fiedbäck-gespräch."),
@@ -1326,6 +1361,8 @@ TESTS_EN = [
      "The January ninth edition, the May thirty-first edition, the eighteenth Century, the second and third."),
     ("You are the 24/7 love of my life, a 50/50 relationship.", "You are the twenty-four seven love of my life, a fifty-fifty relationship."),
     ("He is with us about 1/3 of the time, ½ hour or ¼ mile.", "He is with us about one third of the time, one half hour or one quarter mile."),
+    ("It takes 1½ hours and 2¾ cups; the rod is 25–30 cm long.",
+     "It takes one and a half hours and two and three quarters cups. the rod is twenty-five to thirty centimeters long."),
     ("1. Prepare the altar.", "First. Prepare the altar.", True),
     ("13. Light the candle.", "Thirteen. Light the candle.", True),
     ("It was the 21st day.", "It was the twenty-first day."),

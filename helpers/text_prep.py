@@ -964,7 +964,7 @@ def number_text(number, lang, year_ok=False):
 
 
 SENTENCE_END_OK = {"usw.", "etc.", "u. a.", "u. v. m.", "ff.", "ebd.", "v. Chr.", "n. Chr.", "u. ä.", "o. ä.",
-                   "Anm.", "e.g.", "i.e.", "vs."}
+                   "Anm.", "e.g.", "i.e."}        # not "vs.": it never ends a sentence ("Myopia vs. Hyperopia")
 
 
 def abbreviations(t):
@@ -1361,6 +1361,7 @@ TESTS_EN = [
      "The January ninth edition, the May thirty-first edition, the eighteenth Century, the second and third."),
     ("You are the 24/7 love of my life, a 50/50 relationship.", "You are the twenty-four seven love of my life, a fifty-fifty relationship."),
     ("He is with us about 1/3 of the time, ½ hour or ¼ mile.", "He is with us about one third of the time, one half hour or one quarter mile."),
+    ("Tone evaluation (Myopia vs. Hyperopia): cats vs. dogs.", "Tone evaluation (Myopia versus Hyperopia): cats versus dogs."),
     ("It takes 1½ hours and 2¾ cups; the rod is 25–30 cm long.",
      "It takes one and a half hours and two and three quarters cups. the rod is twenty-five to thirty centimeters long."),
     ("1. Prepare the altar.", "First. Prepare the altar.", True),

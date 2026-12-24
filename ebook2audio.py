@@ -761,35 +761,6 @@ def read_book(path):
     return title, author, chapters
 
 
-EXTRA_NAMES = re.compile(r"(?i)^\s*(titelseite|titel|title page|title|cover|umschlag|inhalt|inhaltsverzeichnis|"
-                         r"contents|table of contents|impressum|copyright|anmerkungen zur transkription|"
-                         r"transcriber.?s note|.*project gutenberg|.*license|lizenz)\b")
-CHAPTER_NAME = re.compile(r"(?i)^\s*(kapitel|chapter|teil|part|buch|book|prolog|epilog|prologue|epilogue|\d+|[ivxlc]+\b)")
-
-
-def is_extra(chapter):
-    """Title page, imprint, contents, notes: by name, or very short and not named like a chapter."""
-    length = sum(len(text) for _, text in chapter["blocks"])
-    name = chapter["name"]
-    if EXTRA_NAMES.match(name):
-        return True
-    if re.fullmatch(r"Section \d+", name):          # no heading at all
-        return length < 1000
-    return length < 300 and not CHAPTER_NAME.match(name)
-
-
-def drop_extras(chapters):
-    """Leave out title page, imprint, table of contents at the start and notes/licenses at the end."""
-    start, end = 0, len(chapters)
-    while start < end and is_extra(chapters[start]):
-        start += 1
-    while end > start and is_extra(chapters[end - 1]):
-        end -= 1
-    if start == end:            # nothing long enough: keep everything
-        return chapters, []
-    return chapters[start:end], chapters[:start] + chapters[end:]
-
-
 # ---------------------------------------------------------------- audio
 
 class Narrator:
@@ -1055,9 +1026,6 @@ def build_parser():
                     help="only the first ~minute of each chapter, files start with 'TESTRUN - '")
     ap.add_argument("--testrun-seconds", type=float, default=60, help="length per chapter in testrun (default: 60)")
     ap.add_argument("--no-srt", action="store_true", help="do not write a subtitle file (.srt) next to each MP3")
-    ap.add_argument("--keep-extras", action="store_true",
-                    help="also read title page, imprint, table of contents and notes/licenses at the end "
-                         "(left out by default, so the first chapter is file 001)")
     ap.add_argument("--show-text", action="store_true",
                     help="no audio: print what the TTS will say for each sentence (after the text preparation), "
                          "for the chosen --chapters; parts in another language are marked like ⟨en: ...⟩")
@@ -1145,8 +1113,7 @@ def settings_lines(args):
         "Text:            " + ("as written (--plain-text)" if args.plain_text else "prepared, English detection "
                                + ("on" if args.detect_english else "off (--detect-english)" if args.lang == "de"
                                   else "-")),
-        f"Chapters:        {args.chapters or 'all'}"
-        + ("" if args.keep_extras else " (title page, contents, notes left out; --keep-extras reads them)"),
+        f"Chapters:        {args.chapters or 'all'}",
     ]
     if args.join:
         lines.append(f"Join:            one {args.join.upper()} with chapters in <output>/komplett/"
@@ -1458,13 +1425,9 @@ def main():
     book_title = args.title or book_title
     if not chapters:
         sys.exit("Error: no readable text found in this EPUB.")
-    skipped = []
-    if not args.keep_extras:
-        chapters, skipped = drop_extras(chapters)
     for chapter in chapters:
         chapter["name"] = strip_hints(chapter["name"])
-    extra = ["Left out (--keep-extras reads them): " + ", ".join(c["name"][:40] for c in skipped)] if skipped else []
-    print_lines(extra + hint_lines(chapters, args))
+    print_lines(hint_lines(chapters, args))
 
     selection = set(parse_chapter_selection(args.chapters, len(chapters)))
     files, width = plan_files(chapters, args)

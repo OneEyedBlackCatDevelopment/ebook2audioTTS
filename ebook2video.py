@@ -198,8 +198,6 @@ def main():
     audio_args = audio_parser.parse_args([args.tts_epub] + passthrough)
     e2a.resolve_defaults(audio_args, *e2a.read_voice_table(args.tts_epub))
     title, _, chapters = e2a.read_book(args.tts_epub)
-    if not audio_args.keep_extras:
-        chapters, _ = e2a.drop_extras(chapters)
     outdir = audio_args.outdir or os.path.join(e2a.OUTPUT, e2a.safe_filename(audio_args.title or title))
     if testrun:                       # test files stay apart, so they never mix with the real book
         outdir = os.path.join(outdir, "testrun")

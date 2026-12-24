@@ -124,7 +124,6 @@ Wichtige Optionen:
 | `--sentence-pause 1.0`, `--paragraph-pause 1.5`, `--heading-pause 1.0` | Pausen in Sekunden |
 | `--max-minutes 25` | längere Kapitel werden nach einem Absatz geteilt (Part 1, Part 2 …), nie zwischen Überschrift und erstem Absatz; ein sehr kurzer Rest kommt zum vorigen Teil |
 | `--chapters 3`, `2-5`, `1,4` | Auswahl (Nummern aus der `ch`-Spalte von `--dry-run`) |
-| `--keep-extras` | Titelei, Inhaltsverzeichnis, Impressum, Lizenz am Ende mitlesen (sonst weggelassen) |
 | `--testrun`, `--testrun-seconds 60` | nur der Anfang jedes Kapitels, Dateien beginnen mit `TESTRUN - ` |
 | `-o` | Ausgabeordner (Standard `~/ebook2audio/output/<Buchtitel>`) |
 | `--detect-english` | deutsche Bücher: englische Sätze, Wortgruppen und Wörter ohne `lang`-Tag automatisch erkennen (Standard: aus; die Englisch-Liste gilt immer) |

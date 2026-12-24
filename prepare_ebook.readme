@@ -73,6 +73,8 @@ Remove things that should not be read aloud: footnote reference numbers, page nu
 "back to top" or navigation links, scene breaks made of stars ("* * *", read as "Stern"),
 and the printed table of contents (the whole page; remove it
 from the spine, the manifest and the navigation too, so the EPUB stays valid).
+Keep the author's dedication and motto, they are part of the book. Remove handwritten notes and
+dedications of former owners.
 Remove advertising at the end of the book (other books of the author or publisher) and everything
 after it, including legal notes, disclaimer and imprint. The book ends with its last real chapter.
 

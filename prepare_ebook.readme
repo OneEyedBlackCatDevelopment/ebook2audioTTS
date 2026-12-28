@@ -155,8 +155,9 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    - Do not add "TTS" (or similar) to the book title (dc:title). It goes only into the file name:
      the name of the original with " - TTS" before .epub, e.g.
      "Friedrich Nietzsche - Der Antichrist.epub" -> "Friedrich Nietzsche - Der Antichrist - TTS.epub".
-   - The TTS version starts (after the cover) with a title page of two paragraphs: "<author>." and
-     "<title>." (e.g. "Friedrich Nietzsche." "Der Antichrist."), with an entry "Titelseite"
+   - The TTS version starts (after the cover) with a title page: "<author>.", "<title>." and, if the
+     book has one, "<subtitle>." as paragraphs (e.g. "Friedrich Nietzsche." "Der Antichrist."
+     "Versuch einer Kritik des Christenthums."), with an entry "Titelseite"
      ("Title Page" in English books) in the navigation, after a "Cover" entry if there is one.
 
 8. Names and words from another language (a person's name, a title, a quotation) that the voice of

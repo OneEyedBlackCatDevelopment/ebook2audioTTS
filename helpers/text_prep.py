@@ -577,7 +577,7 @@ def loose(key):
 PLAIN_WORD = re.compile(r"[A-Za-zÄÖÜäöüß]+")
 
 
-IN_COMPOUNDS = {"online", "update", "management", "business", "feedback"}   # always, also inside words
+IN_COMPOUNDS = {"online", "update", "management", "business", "feedback", "retreat"}   # always, also inside words
 
 
 def word_list(t, rows, lang_of_result):
@@ -1323,6 +1323,7 @@ TESTS_DE = [
     ("Am 1/2/2003 war es so.", "Am eins Schrägstrich zwei Schrägstrich zweitausenddrei war es so."),
     ("Im Konfliktmanagement und bei Businessterminen.", "Im Konflikt-Mänätschment und bei Bissness-terminen."),
     ("Das Kundenfeedback im Feedbackgespräch.", "Das Kunden-Fiedbäck im Fiedbäck-gespräch."),
+    ("Im Einzelretreat, in Retreatzentren und Meditationsretreats.", "Im Einzel-Ritriet, in Ritriet-zentren und Meditations-Ritriets."),
     ("Ein Onlinekurs und ein Softwareupdate.", "Ein Onlein-kurs und ein Softwähr-Apdäit."),
     ("Mit Zeitmanagementmethoden und Teamworkshops.", "Mit Zeit-Mänätschment-methoden und Team-Wörkschops."),
     ("Ein Zeitschriftenabonnement.", "Ein Zeitschriften-Abonnmo."),

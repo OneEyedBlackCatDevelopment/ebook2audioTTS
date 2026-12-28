@@ -8,7 +8,6 @@ Illustrations found by sync_text_figures (<name>.figures.json) are shown on the 
 paragraph before them until at least 30 s after, with a narrower text column on the right.
 """
 import argparse
-import glob
 import json
 import os
 import re
@@ -72,20 +71,16 @@ def parse_srt(path):
 
 
 def titles(mp3_path):
-    """Header ("Author - Book") and chapter title from the MP3 tags, falling back to the file name."""
+    """Header ("Author - Book") and chapter title from the audio file's tags, falling back to the file name."""
     stem = os.path.splitext(os.path.basename(mp3_path))[0]
     stem = stem[len("TESTRUN - "):] if stem.startswith("TESTRUN - ") else stem
     parts = FILE_NUMBER.split(stem, maxsplit=1)
     book, chapter = (parts[0], parts[2]) if len(parts) == 3 else ("", stem)
-    author = ""
-    try:
-        from mutagen.easyid3 import EasyID3
-        tags = EasyID3(mp3_path)
-        book = tags.get("album", [book])[0]
-        chapter = tags.get("title", [chapter])[0]
-        author = tags.get("artist", [""])[0]
-    except Exception:
-        pass
+    from audio_files import audio_tags
+    tags = audio_tags(mp3_path)                 # MP3 and M4A tags; plain AAC has none: file name
+    book = tags.get("album", book)
+    chapter = tags.get("title", chapter)
+    author = tags.get("artist", "")
     if author and author != "-":
         book = f"{author} - {book}"
     chapter = chapter[len("TESTRUN - "):] if chapter.startswith("TESTRUN - ") else chapter
@@ -291,7 +286,7 @@ def main():
     parser = argparse.ArgumentParser(
         prog="video_frames",
         description="Render one image per subtitle cue (current cue highlighted) for audiobook videos.")
-    parser.add_argument("folder", help="folder with the MP3 and SRT files")
+    parser.add_argument("folder", help="folder with the audio files (MP3, AAC or M4A) and SRT files")
     parser.add_argument("-c", "--chapter",
                         help='only these files: file numbers ("5", "5-7", "5,9") or part of the chapter name ("Kapitel 2")')
     parser.add_argument("--height", type=int, default=1080, help="image height in pixels, 16:9 (default: 1080 = Full HD)")
@@ -304,9 +299,10 @@ def main():
     out_dir = os.path.join(folder, "Videobilder")
     print(f"Subtitles from: {srt_dir}")
 
-    mp3s = sorted(p for p in glob.glob(os.path.join(folder, "*.mp3")) if selected(p, args.chapter))
+    from audio_files import find_audio
+    mp3s = [p for p in find_audio(folder, testrun=None) if selected(p, args.chapter)]
     if not mp3s:
-        sys.exit("No matching MP3 files found.")
+        sys.exit("No matching audio files (MP3, AAC, M4A) found.")
     os.makedirs(out_dir, exist_ok=True)
     renderer = PageRenderer(args.height)
 

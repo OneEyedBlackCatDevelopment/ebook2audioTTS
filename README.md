@@ -20,7 +20,7 @@ neuen Chat: Struktur, Bedienung, Formate, getroffene Entscheidungen und bekannte
     cleanup_old_paths.sh          löscht den alten Ordner ~/tts-engine nach dem Umzug (siehe Abschnitt 2)
     install_ebook2audio.sh        Pakete in jede installierte Engine (ebooklib, lameenc, num2words,
                                   Pillow, YouTube …), ffmpeg + Schriften, Befehle in ~/.bashrc
-    ebook2audio.py                EPUB -> MP3 + SRT
+    ebook2audio.py                EPUB -> MP3, AAC oder M4A + SRT, Abgleich mit dem Original, M4B
     ebook2video.py                ruft ebook2audio auf, dann Untertitel -> Bilder -> Videos -> Zusammenfügen -> Upload
     prepare_ebook.readme          Stimmen-Hinweise im EPUB + LLM-Prompt + YouTube-Einrichtung
     README.md                     dieses Dokument
@@ -33,9 +33,10 @@ neuen Chat: Struktur, Bedienung, Formate, getroffene Entscheidungen und bekannte
         text_prep_lists/          Wortlisten zum Selbst-Ergänzen (Fremdwörter, Abkürzungen, Kürzel, Aussprache, Tibetisch)
         sync_text_figures.py      Untertitel mit dem Text des Original-EPUB + Illustrationen
         video_frames.py           ein Full-HD-Bild pro Untertitel
-        make_videos.py            ein Video pro MP3
+        make_videos.py            ein Video pro Audiodatei
+        audio_files.py            Audiodateien eines Ordners (MP3, AAC, M4A): finden, Tags, genaue Länge
         join_videos.py            ein Video fürs Buch (oder pro Kapitel) + Kapitelliste
-        join_audio.py             alle Kapitel-MP3s -> ein M4B oder MP3 mit Kapiteln (--join)
+        join_audio.py             alle Kapiteldateien -> ein M4B (--create-m4b) oder eine MP3 mit Kapiteln (--join mp3)
         upload_videos.py          YouTube-Upload mit Untertiteln und Kapitelmarken
     output/<Buchtitel>/           alles Erzeugte (wird bei der Installation angelegt)
     youtube/                      client_secret.json + youtube_token.json (Upload-Anmeldung)
@@ -97,7 +98,7 @@ print('Slots de:', e.kokoro_german_slots())"
 
 ---
 
-## 3. ebook2audio – EPUB zu MP3 + SRT
+## 3. ebook2audio – EPUB zu MP3, AAC oder M4A + SRT
 
 ```bash
 ebook2audio buch.epub -l de --dry-run                 # Dateien, Längen, Stimmen, Warnungen
@@ -106,7 +107,9 @@ ebook2audio buch.epub -l de                           # Pocket (Standard)
 ebook2audio buch.epub -l de -e kokoro
 ebook2audio book.epub -l en-us -v charles
 ebook2audio buch.epub -l de --resume                  # nach Abbruch weitermachen
-ebook2audio buch.epub -l de --resume --join m4b       # vorhandene MP3s -> ein M4B mit Kapiteln + Cover
+ebook2audio buch.epub -l de --format m4a --original original.epub --create-m4b   # M4A + Abgleich + M4B
+ebook2audio buch.epub -l de --resume --create-m4b     # vorhandene Dateien -> ein M4B
+ebook2audio buch.epub -l de --sync-only --original original.epub   # nur der Abgleich mit dem Original
 ebook2audio --list-voices                             # alle Pocket-Stimmen und die Plätze male_1 … female_4
 ```
 
@@ -116,7 +119,11 @@ Wichtige Optionen:
 |---|---|
 | `-l de \| en-us \| en-gb` | **Pflicht**: Sprache des Buchs |
 | `--list-voices` | alle Stimmen der Engine (Name, Geschlecht, Sprache, Quelle) und welche Stimme hinter male_1 … female_4 steht; ohne EPUB, mit `-l` nur diese Sprache, mit `-e kokoro` die installierten Kokoro-Stimmen |
-| `--join m4b \| mp3` | am Ende alle Kapitel-MP3s zu einer Datei in `output/<Buch>/komplett/`: M4B (Hörbuch mit Kapiteln und Cover aus dem EPUB) oder MP3 (mit Kapitelmarken); mit `--resume` werden vorhandene Dateien genommen, sind alle da, wird nichts neu gesprochen. Auch einzeln: `python3 helpers/join_audio.py <Ordner> -f m4b` |
+| `--format mp3 \| aac \| m4a` | Format der Kapiteldateien (Standard mp3); `aac` ist reines AAC ohne Tags (Titel nur im Dateinamen), `m4a` ist AAC mit Tags. `--bitrate` gilt für alle drei |
+| `--original buch.epub` | Original-EPUB, wenn aus einer TTS-Fassung gelesen wird. Nach dem Audio werden standardmäßig die Untertitel mit seinem Text abgeglichen und seine Illustrationen gefunden (`original/`); ohne `--original` gilt das gelesene EPUB als Original. Mit `--no-srt` kein Abgleich |
+| `--sync-only` | kein Audio: nur der Abgleich mit dem Original (wie nach dem Audio), mit den vorhandenen Dateien |
+| `--create-m4b` | am Ende ein M4B in `output/<Buch>/komplett/`: Kapitel; Buchcover als Titelbild, quadratisch durch Ränder in der Durchschnittsfarbe der Coverränder; der Text als Untertitelspur (mov_text, aus `original/`); die Illustrationen als Einträge `----:audiobook:illustration-001` … mit `{"start", "stop", "caption"}` und dem Bild als JPEG (höchstens 1920 × 1080). AAC und M4A werden nicht neu codiert, MP3 wird zu AAC. Mit `--resume` werden vorhandene Dateien genommen. Auch einzeln: `python3 helpers/join_audio.py <Ordner> -l de` |
+| `--join mp3` | am Ende alle Kapitel-MP3s zu einer MP3 mit Kapitelmarken in `output/<Buch>/komplett/` (braucht `--format mp3`) |
 | `-e pocket \| kokoro` | Engine (Standard pocket) |
 | `-v`, `-H` | Erzähler- / Überschriftenstimme (überschreibt das Buch, mit Warnung) |
 | `--voice-map Hiob=charles,Zitat=female_4` | Stimmen einzelner Sprecher überschreiben (mit Warnung) |
@@ -136,8 +143,11 @@ Verhalten:
   Platz und Stimme) samt INFO/WARNING-Zeilen.
 - Fortschritt: eine Zeile pro gesprochenem Stück – Absatz, Rolle/Sprecher, Pause danach, Stimme,
   Dauer, Text.
-- Dateien: `<Buch> - NNN - <Kapitel>[ (Part n)].mp3` + `.srt`; Nummern sind in Probelauf, Teilauswahl
-  und Volllauf gleich.
+- Dateien: `<Buch> - NNN - <Kapitel>[ (Part n)].mp3` (bzw. `.aac`, `.m4a`) + `.srt`; Nummern sind in
+  Probelauf, Teilauswahl und Volllauf gleich.
+- Illustrationen im M4B: sichtbar ab 10 s vor ihrer Stelle im Text bis 30 s danach. Wird gerade noch
+  ein anderes Bild gezeigt, kommt das neue genau an seiner Stelle; ein neues Bild löst das vorige ab;
+  am Kapitelende endet jedes Bild.
 - Pausen: Satz 1,0 s, Absatz 1,5 s, Überschrift +1,0 s; Sprecherwechsel mitten im Satz 0,3 s; kurzer
   Begleitsatz nach wörtlicher Rede („… sagte er.“) ebenfalls 0,3 s; Kommaschnitt (Pocket) 0,35 s.
 - Eine Überschrift ergibt immer genau einen Untertitel, auch mit mehreren Sätzen.
@@ -278,10 +288,10 @@ Schritte (Logbuch in `output/<Buch>/workflow.log`):
 
 | Nr | Schritt | Ergebnis |
 |---|---|---|
-| 1 | audio | MP3 + SRT (mit `--resume`, nach Absturz bis zu 3 neue Versuche) |
-| 2 | srt | `original/`: Untertitel mit dem Text des Original-EPUB (oder des TTS-EPUB) + Illustrationen |
+| 1 | audio | MP3, AAC oder M4A (`--format`) + SRT (mit `--resume`, nach Absturz bis zu 3 neue Versuche), danach der Abgleich: `original/` mit Untertiteln im Text des Original-EPUB (oder des TTS-EPUB) + Illustrationen |
+| 2 | srt | nur der Abgleich noch einmal (mit `--from-step srt`); im normalen Durchlauf erledigt ihn Schritt 1 |
 | 3 | frames | `Videobilder/`: ein Full-HD-Bild (1920×1080) pro Untertitel |
-| 4 | videos | `Videos/`: ein MP4 pro MP3 |
+| 4 | videos | `Videos/`: ein MP4 pro Audiodatei |
 | 5 | join | `finalvideo/`: ein Video fürs Buch bzw. pro Kapitel (`--per-chapter`) + SRT + `kapitel*.txt`; länger als `--max-hours` (Standard 10): mehrere etwa gleich lange Videos, nur zwischen Kapiteln geschnitten („… - Teil 1“, „kapitel - Teil 1.txt“; z. B. 11 h → 2 × 5,5 h) |
 | 6 | upload | nur mit `--upload`: alles aus `finalvideo/` zu YouTube; die Anmeldung kommt erst hier, die Videos entstehen also immer |
 
@@ -384,6 +394,7 @@ dann erscheint der Link wieder.
 - 22.12.: ebook2video: YouTube-Anmeldung erst beim Upload, die Videos entstehen also immer; `--youtube-login-first` meldet am Anfang an (scheitert sie, entfällt nur der Upload); Anmeldung höchstens 10 Minuten, danach eindeutiger Fehler.
 - 23.12.: Gemischte Brüche „1½“ → eineinhalb, „2¾“ → zweidreiviertel; Bereiche mit Einheit „25–30 cm“ → … bis … Zentimeter (auch „1–1½ cm“).
 - 24.12.: Prompt (prepare_ebook.readme): Tabellen immer als Bild einfügen und danach zeilen- oder spaltenweise als Text mit „.“ nach jeder Zelle; Sternchen-Trenner („* * *“) entfernen.
+- 28.12.: ebook2audio `--format mp3|aac|m4a`; Abgleich mit dem Original (`--original`, ohne: das gelesene EPUB) standardmäßig nach dem Audio, einzeln mit `--sync-only`; `--create-m4b` statt `--join m4b`: AAC/M4A ohne Neucodierung, quadratisches Cover, Text als mov_text, Illustrationen als `----:audiobook:illustration-NNN`; der Video-Workflow nimmt alle drei Formate.
 - 22.12.: Aussprachehinweise: Namen von Schriftstellern und Philosophen (Shakespeare, Montaigne, Voltaire, Galiani …) und ältere französische Lehnwörter (Raffinement, Corpsstudent, Etiquette, Ouverture).
 - 16.12.: Deutsch ist bei der Installation fest dabei: Pocket lädt das deutsche Modell gleich mit,
   Kokoro installiert martin und victoria immer (`--german` ist nicht mehr nötig). Installation per `git clone`.

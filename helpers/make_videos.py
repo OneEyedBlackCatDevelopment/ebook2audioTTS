@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Turn each audiobook MP3 plus its subtitle images into a video (MP4).
+"""Turn each audiobook file (MP3, AAC or M4A) plus its subtitle images into a video (MP4).
 
-Expects the folder layout of video_frames: MP3s in <folder>, SRTs in <folder>/original/
+Expects the folder layout of video_frames: audio files in <folder>, SRTs in <folder>/original/
 if that exists (else in <folder>), images in <folder>/Videobilder/. Every image is shown
 from the start of its subtitle entry until the next one begins. Videos go to
 <folder>/Videos/ together with a copy of the SRT named for upload (e.g. "<name>.de.srt").
 """
 import argparse
-import glob
 import os
 import shutil
 import subprocess
@@ -20,10 +19,8 @@ LANGUAGES = {"de": "ger", "en": "eng", "en-us": "eng", "en-gb": "eng"}
 
 
 def audio_seconds(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                          "-of", "default=noprint_wrappers=1:nokey=1", path],
-                         capture_output=True, text=True)
-    return float(out.stdout.strip())
+    from audio_files import audio_duration       # exact also for plain AAC
+    return audio_duration(path)
 
 
 def concat_line(path):
@@ -89,7 +86,7 @@ def main():
     parser = argparse.ArgumentParser(
         prog="make_videos",
         description="Make one video per audiobook MP3 from its subtitle images (see video_frames).")
-    parser.add_argument("folder", help="folder with MP3s, SRTs and the Videobilder subfolder")
+    parser.add_argument("folder", help="folder with the audio files (MP3, AAC, M4A), SRTs and the Videobilder subfolder")
     parser.add_argument("-l", "--language", required=True, choices=sorted(LANGUAGES),
                         help="language of audio and subtitles (stored in the video)")
     parser.add_argument("-c", "--chapter",
@@ -115,9 +112,10 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     print(f"Subtitles from: {srt_dir}")
 
-    mp3s = sorted(p for p in glob.glob(os.path.join(folder, "*.mp3")) if selected(p, args.chapter))
+    from audio_files import find_audio
+    mp3s = [p for p in find_audio(folder, testrun=None) if selected(p, args.chapter)]
     if not mp3s:
-        sys.exit("No matching MP3 files found.")
+        sys.exit("No matching audio files (MP3, AAC, M4A) found.")
     for mp3 in mp3s:
         stem = os.path.splitext(os.path.basename(mp3))[0]
         srt = os.path.join(srt_dir, stem + ".srt")

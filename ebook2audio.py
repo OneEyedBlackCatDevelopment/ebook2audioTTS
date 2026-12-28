@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ebook2audio: convert an EPUB into MP3 files (+ SRT subtitles) with Pocket TTS or Kokoro TTS.
+"""ebook2audio: convert an EPUB into audio files (MP3, AAC or M4A, + SRT subtitles) with Pocket TTS or Kokoro TTS.
 
 - Engines live in ~/ebook2audio/tts-engine (install_pocket.sh, install_kokoro.sh); this script switches to the
   Python environment of the chosen engine by itself.
@@ -7,11 +7,15 @@
   <span data-speaker="Hiob"> in the text; older books with <span data-voice="english_male_1"> work too.
   <span data-speed="0.85"> reads a single word slowly (see prepare_ebook.readme).
   -v, -H and --voice-map override the book (with a warning). The EPUB itself is never changed.
-- One MP3 per chapter; chapters longer than --max-minutes are split after a paragraph (never between a heading and its first paragraph).
+- One audio file per chapter (--format mp3, aac or m4a); chapters longer than --max-minutes are split after a paragraph (never between a heading and its first paragraph).
 - Splits are planned in advance from the text length, so file numbers are the same
   in --dry-run, in partial runs (--chapters) and in a full run.
 - Headings are read by a separate voice, with a pause before and after.
-- File names: "<Book title> - <NNN> - <Chapter name>[ (Part n)].mp3"
+- File names: "<Book title> - <NNN> - <Chapter name>[ (Part n)].mp3" (.aac, .m4a)
+- After the audio the subtitles are synced with the original text and its illustrations are found
+  (helpers/sync_text_figures.py, folder original/); --original names the original EPUB, without it
+  the EPUB being read is the original. --sync-only does only this step.
+- --create-m4b: one M4B with chapters, square cover, the text as subtitle track and the illustrations.
 """
 import os
 import sys
@@ -21,6 +25,7 @@ if __name__ == "__main__":
     engine_switch.switch(__file__)           # continue in ~/ebook2audio/tts-engine/<engine>/.venv
 
 import re
+import subprocess
 import time
 import argparse
 import warnings
@@ -970,12 +975,39 @@ def write_mp3(path, audio, bitrate, tags):
     os.replace(partial, path)
 
 
+def write_aac(path, audio, bitrate, tags, container):
+    """AAC with ffmpeg: container "adts" (.aac, no tags possible) or "mp4" (.m4a, with tags)."""
+    pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+    partial = path + ".part"  # only a complete file gets the final name
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
+               "-c:a", "aac", "-b:a", f"{bitrate}k", "-f", container]
+    if container == "mp4":
+        command += ["-movflags", "+faststart"]
+    if subprocess.run(command + [partial], input=pcm).returncode != 0:
+        sys.exit(f"ffmpeg failed while writing {path}")
+    if container == "mp4":
+        from mutagen.easymp4 import EasyMP4
+        m4a = EasyMP4(partial)
+        for key, value in tags.items():
+            if value:
+                m4a[key] = str(value)
+        m4a.save()
+    os.replace(partial, path)
+
+
+def write_audio(path, audio, fmt, bitrate, tags):
+    if fmt == "mp3":
+        write_mp3(path, audio, bitrate, tags)
+    else:
+        write_aac(path, audio, bitrate, tags, "adts" if fmt == "aac" else "mp4")
+
+
 # ---------------------------------------------------------------- main
 
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="ebook2audio",
-        description="Convert an EPUB into MP3 files (+ SRT subtitles) with Pocket TTS or Kokoro TTS.",
+        description="Convert an EPUB into audio files (MP3, AAC or M4A, + SRT subtitles) with Pocket TTS or Kokoro TTS.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Pocket voices (default engine):\n"
@@ -993,7 +1025,9 @@ def build_parser():
             "  ebook2audio buch.epub -l de -v female -H charles --voice-map voice_male_1=peter\n"
             "  ebook2audio buch.epub -l de --engine kokoro\n"
             "  ebook2audio book.epub -l en-us\n"
-            "  ebook2audio buch.epub -l de --resume          (continue after an abort)"
+            "  ebook2audio buch.epub -l de --resume          (continue after an abort)\n"
+            "  ebook2audio buch.epub -l de --format m4a --original original.epub --create-m4b\n"
+            "  ebook2audio buch.epub -l de --sync-only --original original.epub"
         ),
     )
     ap.add_argument("epub", nargs="?", help="EPUB file to convert")
@@ -1018,14 +1052,26 @@ def build_parser():
     ap.add_argument("--paragraph-pause", type=float, default=1.5, help="pause after paragraphs in s (default: 1.5)")
     ap.add_argument("--sentence-pause", type=float, default=1.0, help="pause between sentences in s (default: 1.0)")
     ap.add_argument("--max-minutes", type=float, default=25.0, help="split chapters longer than this (estimated, default: 25)")
-    ap.add_argument("--bitrate", type=int, default=128, choices=[32, 48, 64, 96, 128, 160], help="MP3 kbit/s (default: 128)")
+    ap.add_argument("--format", choices=["mp3", "aac", "m4a"], default="mp3",
+                    help="audio format of the chapter files: mp3, aac (plain AAC, no tags) or m4a (AAC with tags) "
+                         "(default: mp3)")
+    ap.add_argument("--bitrate", type=int, default=128, choices=[32, 48, 64, 96, 128, 160],
+                    help="kbit/s for MP3 or AAC (default: 128)")
     ap.add_argument("--title", help="override the book title used in file names")
     ap.add_argument("--chapters", help="only these chapters, e.g. 3 or 2-5 or 1,4,7 (numbers from the 'ch' column of --dry-run)")
     ap.add_argument("--dry-run", action="store_true", help="only list the planned files, lengths and voice hints, no audio")
     ap.add_argument("--testrun", action="store_true",
                     help="only the first ~minute of each chapter, files start with 'TESTRUN - '")
     ap.add_argument("--testrun-seconds", type=float, default=60, help="length per chapter in testrun (default: 60)")
-    ap.add_argument("--no-srt", action="store_true", help="do not write a subtitle file (.srt) next to each MP3")
+    ap.add_argument("--no-srt", action="store_true",
+                    help="do not write a subtitle file (.srt) next to each audio file (then there is no sync either)")
+    ap.add_argument("--original", metavar="EPUB",
+                    help="the original EPUB (if the audio is made from a TTS version): after the audio, the subtitles "
+                         "are synced with its text and its illustrations are found (folder original/); "
+                         "without it the EPUB being read counts as the original")
+    ap.add_argument("--sync-only", action="store_true",
+                    help="no audio: only sync the existing subtitles with the original text and find the "
+                         "illustrations (as after the audio)")
     ap.add_argument("--show-text", action="store_true",
                     help="no audio: print what the TTS will say for each sentence (after the text preparation), "
                          "for the chosen --chapters; parts in another language are marked like ⟨en: ...⟩")
@@ -1036,10 +1082,13 @@ def build_parser():
                          "(single words get a German spelling); off by default, the English word list always applies")
     ap.add_argument("--resume", action="store_true",
                     help="skip files that already exist with a size > 0 (continue an aborted run)")
-    ap.add_argument("--join", choices=["m4b", "mp3"],
-                    help="at the end, join all chapter MP3s into one file in <output>/komplett/: m4b (audiobook "
-                         "with chapters and cover) or mp3 (with chapters); with --resume existing files are used, "
-                         "nothing is read again if all are there")
+    ap.add_argument("--create-m4b", action="store_true",
+                    help="at the end, make one M4B audiobook in <output>/komplett/: chapters, the cover (square), "
+                         "the text as subtitle track and the illustrations; AAC and M4A are not encoded again; "
+                         "with --resume existing files are used, nothing is read again if all are there")
+    ap.add_argument("--join", choices=["mp3"],
+                    help="at the end, join all chapter MP3s into one MP3 with chapter marks in <output>/komplett/ "
+                         "(needs --format mp3)")
     return ap
 
 
@@ -1109,12 +1158,18 @@ def settings_lines(args):
         + f", data-speed words: {'short pause around them' if pocket else f'speed {SLOW_SPEED:g} unless set'}",
         f"Pauses:          sentence {args.sentence_pause:g} s, paragraph {args.paragraph_pause:g} s, "
         f"heading +{args.heading_pause:g} s, voice switch {SWITCH_PAUSE:g} s" + (", comma cut 0.35 s" if pocket else ""),
-        f"Split files at:  {args.max_minutes:g} min, MP3 {args.bitrate} kbit/s",
+        f"Split files at:  {args.max_minutes:g} min, {args.format.upper()} {args.bitrate} kbit/s",
+        "Sync:            " + ("- (--no-srt)" if args.no_srt else
+                               f"subtitles + illustrations from {os.path.basename(args.original or args.epub)}"
+                               + ("" if args.original else " (no --original: the book being read)")),
         "Text:            " + ("as written (--plain-text)" if args.plain_text else "prepared, English detection "
                                + ("on" if args.detect_english else "off (--detect-english)" if args.lang == "de"
                                   else "-")),
         f"Chapters:        {args.chapters or 'all'}",
     ]
+    if args.create_m4b:
+        lines.append("M4B:             one M4B with chapters, cover, subtitles and illustrations in <output>/komplett/"
+                     + (" (not in testrun)" if args.testrun else ""))
     if args.join:
         lines.append(f"Join:            one {args.join.upper()} with chapters in <output>/komplett/"
                      + (" (not in testrun)" if args.testrun else ""))
@@ -1385,21 +1440,42 @@ def epub_cover(path, outdir):
     return target
 
 
-def join_book(args, all_paths, outdir):
-    """--join: all chapter MP3s of the book (in order) -> one M4B / MP3 in <outdir>/komplett/."""
+def join_book(args, all_paths, outdir, book_title=None, author=None):
+    """--create-m4b / --join mp3: all chapter files of the book (in order) -> one file in <outdir>/komplett/."""
     import join_audio
     present = [p for p in all_paths if os.path.isfile(p) and os.path.getsize(p) > 0]
     missing = len(all_paths) - len(present)
     if not present:
-        print("Join: no MP3 files found, nothing joined.")
+        print("Join: no audio files found, nothing joined.")
         return
     if missing:
         print(f"WARNING: {missing} of {len(all_paths)} chapter file(s) are missing, the joined file is incomplete "
               "(make them with --resume)")
-    cover = epub_cover(args.epub, outdir) if args.join == "m4b" else None
-    join_audio.join_audio(present, outdir, args.join, cover)
-    if cover:
-        os.remove(cover)
+    if args.create_m4b:
+        cover = epub_cover(args.original or args.epub, outdir) or epub_cover(args.epub, outdir)
+        join_audio.join_audio(present, outdir, "m4b", cover, language=args.lang[:2], album=book_title, artist=author)
+        if cover:
+            os.remove(cover)
+    if args.join == "mp3":
+        join_audio.join_audio(present, outdir, "mp3", album=book_title, artist=author)
+
+
+def sync_original(args, outdir):
+    """Subtitles with the original text + illustrations (helpers/sync_text_figures.py) -> <outdir>/original/."""
+    if args.no_srt:
+        print("Sync: left out (--no-srt, there are no subtitles to sync)")
+        return True
+    original = args.original or args.epub
+    command = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers",
+                                            "sync_text_figures.py"), outdir, original]
+    if args.testrun:
+        command.append("--testrun")
+    print(f"\nSync with the original text and illustrations: {os.path.basename(original)}"
+          + ("" if args.original else " (no --original: the book being read)"), flush=True)
+    if subprocess.run(command).returncode != 0:
+        print("WARNING: sync failed, the subtitles keep the TTS text and there are no illustrations")
+        return False
+    return True
 
 
 def main():
@@ -1415,6 +1491,12 @@ def main():
         ap.error("the EPUB file and -l/--lang are required (or use --list-voices)")
     if not os.path.exists(args.epub):
         sys.exit(f"Error: file not found: {args.epub}")
+    if args.original and not os.path.exists(args.original):
+        sys.exit(f"Error: file not found: {args.original}")
+    if args.join == "mp3" and args.format != "mp3":
+        ap.error("--join mp3 needs --format mp3 (AAC and M4A files: use --create-m4b)")
+    if args.sync_only and args.no_srt:
+        ap.error("--sync-only needs the subtitles, it cannot be used with --no-srt")
     resolve_defaults(args, *read_voice_table(args.epub))
     import text_prep
     text_prep.DETECT_ENGLISH = args.detect_english and args.lang == "de"
@@ -1452,10 +1534,15 @@ def main():
         for f in files:
             if f["chapter_number"] in selection:
                 print(f"  {f['chapter_number']:>{len(str(len(chapters)))}}  {f['seconds'] / 60:5.1f} min  "
-                      f"{safe_filename(file_name(f, f['suffix']), 200)}.mp3")
+                      f"{safe_filename(file_name(f, f['suffix']), 200)}.{args.format}")
         total = sum(f["seconds"] for f in files)
         print(f"\nTotal: about {total / 3600:.1f} hours of audio")
         print(f"Output: {os.path.abspath(args.outdir or os.path.join(OUTPUT, safe_filename(book_title)))}")
+        if not args.no_srt:
+            print(f"Sync:   original/ (subtitles with the text of {os.path.basename(args.original or args.epub)}, "
+                  "illustrations)")
+        if args.create_m4b and not args.testrun:
+            print(f"M4B:    komplett/{join_name(book_title, author)}.m4b (chapters, cover, subtitles, illustrations)")
         if args.join and not args.testrun:
             print(f"Joined: komplett/{join_name(book_title, author)}.{args.join} (all chapters, with chapter marks)")
         warnings = language_lines(chapters, selection, args)
@@ -1469,12 +1556,22 @@ def main():
         print("\n".join(warnings) + "\n", flush=True)
 
     outdir = args.outdir or os.path.join(OUTPUT, safe_filename(book_title))
-    all_paths = [os.path.join(outdir, safe_filename(file_name(f, f["suffix"]), 200) + ".mp3") for f in files]
-    if args.join and args.resume and not args.testrun and all(
+    all_paths = [os.path.join(outdir, safe_filename(file_name(f, f["suffix"]), 200) + "." + args.format)
+                 for f in files]
+    if args.sync_only:
+        if not os.path.isdir(outdir):
+            sys.exit(f"Error: no output folder {outdir} (make the audio first)")
+        if not sync_original(args, outdir):
+            sys.exit(1)
+        return
+    if (args.join or args.create_m4b) and args.resume and not args.testrun and all(
             os.path.isfile(p) and os.path.getsize(p) > 0 for p, f in zip(all_paths, files)
             if f["chapter_number"] in selection):
         print("All files of the selection exist (--resume), nothing to read.")
-        join_book(args, all_paths, outdir)
+        synced = sync_original(args, outdir)
+        join_book(args, all_paths, outdir, book_title, author)
+        if not synced:
+            sys.exit("The sync failed (see above); repeat it with --sync-only.")
         return
 
     heading_speed = args.heading_speed or args.speed
@@ -1511,7 +1608,7 @@ def main():
         chapter = f["chapter"]
         suffix = "" if args.testrun else f["suffix"]
         name = file_name(f, suffix)
-        path = os.path.join(outdir, safe_filename(name, 200) + ".mp3")
+        path = os.path.join(outdir, safe_filename(name, 200) + "." + args.format)
         if args.resume and not args.testrun and os.path.isfile(path) and os.path.getsize(path) > 0:
             print(f"skip (exists): {os.path.basename(path)}")
             continue
@@ -1567,7 +1664,7 @@ def main():
             last_kind = kind
 
         audio = np.concatenate(buffer) if buffer else silence(0.1)
-        write_mp3(path, audio, args.bitrate, {
+        write_audio(path, audio, args.format, args.bitrate, {
             "title": f"{'TESTRUN - ' if args.testrun else ''}{chapter['name']}{suffix}",
             "album": book_title,
             "artist": author,
@@ -1575,7 +1672,7 @@ def main():
             "genre": "Audiobook",
         })
         if not args.no_srt:
-            write_srt(path[:-4] + ".srt", cues)
+            write_srt(os.path.splitext(path)[0] + ".srt", cues)
         print(f"   saved: {os.path.basename(path)} ({len(audio) / SAMPLE_RATE / 60:.1f} min)"
               f"{'' if args.no_srt else ' + .srt'}")
         print(f"{time.strftime('%H:%M:%S')}  END   [{f['number']:0{width}d}/{len(files):0{width}d}] "
@@ -1586,8 +1683,11 @@ def main():
         print(f"\nWARNING: {len(narrator.suspicious)} piece(s) may be cut off (listen to these places):")
         for text in narrator.suspicious:
             print(f"  - {text[:100]}")
-    if args.join and not args.testrun:
-        join_book(args, all_paths, outdir)
+    synced = sync_original(args, outdir)
+    if (args.join or args.create_m4b) and not args.testrun:
+        join_book(args, all_paths, outdir, book_title, author)
+    if not synced:
+        sys.exit("The audio files are finished, but the sync failed (see above); repeat it with --sync-only.")
 
 
 if __name__ == "__main__":

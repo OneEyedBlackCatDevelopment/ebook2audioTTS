@@ -2,11 +2,12 @@
 """ebook2video: EPUB -> audiobook (ebook2audio) -> subtitles with original text -> YouTube video(s).
 
 Steps (ebook2audio.py in this folder, the others in helpers/):
-  1 audio   ebook2audio     MP3 + SRT per chapter (with --resume, retried after a crash)
-  2 srt     sync_text_figures  SRTs with the original text + illustrations
-                               (without ORIGINAL_EPUB the TTS EPUB is used as original)
+  1 audio   ebook2audio     MP3, AAC or M4A (--format) + SRT per chapter (with --resume, retried after a
+                            crash), then the sync: SRTs with the original text + illustrations
+                            (without ORIGINAL_EPUB the TTS EPUB is used as original)
+  2 srt     sync_text_figures  only the sync again (with --from-step srt; normally done in step 1)
   3 frames  video_frames    one image per subtitle entry
-  4 videos  make_videos     one video per MP3
+  4 videos  make_videos     one video per audio file
   5 join    join_videos     one long video, SRT and kapitel.txt in <outdir>/finalvideo
                             (longer than --max-hours, default 10: several videos of about equal
                             length, cut between chapters, e.g. 11 h -> 2 x 5.5 h)
@@ -33,7 +34,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 STEPS = ["audio", "srt", "frames", "videos", "join", "upload"]
-NOT_ALLOWED = {"--no-srt": "the videos need the SRT files"}
+NOT_ALLOWED = {"--no-srt": "the videos need the SRT files",
+               "--sync-only": "ebook2video makes the audio; for the sync alone use --from-step srt",
+               "--original": "give the original EPUB right after the TTS EPUB"}
 
 
 def stamp():
@@ -82,17 +85,31 @@ def usage_line(parser, audio_parser):
     return prefix + ("\n" + " " * (len(prefix) + 7)).join(lines + [line])
 
 
+def audio_format(passthrough):
+    """--format of ebook2audio among the passed-on options (default mp3)."""
+    for n, item in enumerate(passthrough):
+        if item == "--format" and n + 1 < len(passthrough):
+            return passthrough[n + 1]
+        if item.startswith("--format="):
+            return item.split("=", 1)[1]
+    return "mp3"
+
+
 def dry_run_report(args, passthrough, outdir, testrun, language):
     """Planned audio files (from ebook2audio --dry-run), the steps and checks of tools and files."""
     import shutil
-    subprocess.run([sys.executable, os.path.join(HERE, "ebook2audio.py"), args.tts_epub] + passthrough)
+    subprocess.run([sys.executable, os.path.join(HERE, "ebook2audio.py"), args.tts_epub] + passthrough
+                   + (["--original", args.original_epub] if args.original_epub else []))
     start = STEPS.index(args.from_step)
     last = STEPS.index("videos") if testrun else STEPS.index("upload" if args.upload else "join")
     plan = {
-        "audio": f"MP3 + SRT per file -> {outdir}" + (" (first ~minute of each chapter)" if testrun else ", existing files are kept (--resume)"),
-        "srt": f"subtitles with the text of {os.path.basename(args.original_epub or args.tts_epub)} -> {outdir}/original",
+        "audio": f"{audio_format(passthrough).upper()} + SRT per file -> {outdir}"
+                 + (" (first ~minute of each chapter)" if testrun else ", existing files are kept (--resume)")
+                 + f", then the sync with {os.path.basename(args.original_epub or args.tts_epub)} -> {outdir}/original",
+        "srt": ("done in the audio step" if start <= STEPS.index("audio") else
+                f"subtitles with the text of {os.path.basename(args.original_epub or args.tts_epub)} -> {outdir}/original"),
         "frames": f"one Full HD image per subtitle -> {outdir}/Videobilder",
-        "videos": f"one video per MP3 -> {outdir}/Videos",
+        "videos": f"one video per audio file -> {outdir}/Videos",
         "join": f"{'one video per chapter' if args.per_chapter else 'one video for the book'} -> {outdir}/finalvideo"
                 + ("" if args.per_chapter or not args.max_hours else
                    f" (longer than {args.max_hours:g} h: several videos of about equal length, cut between chapters)"),
@@ -196,6 +213,7 @@ def main():
     if testrun and args.upload:
         sys.exit("--testrun and --upload together are not possible: test videos are not uploaded.")
     audio_args = audio_parser.parse_args([args.tts_epub] + passthrough)
+    audio_args.original = args.original_epub          # given to ebook2audio as --original
     e2a.resolve_defaults(audio_args, *e2a.read_voice_table(args.tts_epub))
     title, _, chapters = e2a.read_book(args.tts_epub)
     outdir = audio_args.outdir or os.path.join(e2a.OUTPUT, e2a.safe_filename(audio_args.title or title))
@@ -260,6 +278,7 @@ def main():
 
         if start <= STEPS.index("audio"):
             audio = [args.tts_epub] + passthrough + ([] if "--resume" in passthrough or testrun else ["--resume"])
+            audio += ["--original", args.original_epub] if args.original_epub else []   # the sync runs in this step
             for attempt in range(1, args.retries + 2):
                 code = run(f"audio (attempt {attempt})", "ebook2audio.py", audio, log)
                 if code == 0:
@@ -271,7 +290,7 @@ def main():
                 print("Audio step stopped unexpectedly, continuing with the missing files ...")
                 time.sleep(10)
 
-        if start <= STEPS.index("srt"):
+        if start == STEPS.index("srt"):   # normally the audio step syncs; this is the sync alone
             # without a separate original the TTS EPUB is the original (still needed for the illustrations)
             if run("srt", "sync_text_figures.py", [outdir, args.original_epub or args.tts_epub]
                    + (["--testrun"] if testrun else []), log):

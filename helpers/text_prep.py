@@ -949,13 +949,13 @@ def decade_en(m):
 
 def number_text(number, lang, year_ok=False):
     """3,5 -> drei Komma fünf; 1,80 -> eins Komma achtzig (two decimals: one number, German only);
-    1.000 -> eintausend; 3.5 (en) -> three point five."""
+    1.000 -> eintausend; 3.5 (en) -> three point five; 36.5 (de) -> sechsunddreißig Komma fünf."""
     de = lang == "de"
     sep_dec, sep_th = ("," if de else "."), ("." if de else ",")
     if re.fullmatch(rf"\d{{1,3}}(?:{re.escape(sep_th)}\d{{3}})+", number):
         return cardinal(number.replace(sep_th, ""), lang, False)
-    if sep_dec in number:
-        whole, dec = number.split(sep_dec, 1)
+    if sep_dec in number or sep_th in number:          # 36.5 in a German book: the point is a decimal point
+        whole, dec = re.split(r"[.,]", number, maxsplit=1)
         if de and len(dec) == 2 and dec[0] != "0":
             return cardinal(whole, lang, False) + " Komma " + cardinal(dec, lang, False)
         return (cardinal(whole, lang, False) + (" Komma " if de else " point ")

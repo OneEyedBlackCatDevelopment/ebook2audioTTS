@@ -48,9 +48,10 @@ def lists():
         _cache["foreign"] = read_tsv("pronounce_hints_de.tsv")      # English, French, Italian, Spanish ...
         _cache["english"] = _cache["foreign"]
         _cache["hints_en"] = read_tsv("pronounce_hints_en.tsv")       # English books
-        # Tibetan terms (Wylie) in Latin letters in German text: entries of two or more syllables only,
-        # single syllables (kun, shing, 'di, mandala ...) would hit ordinary words
-        _cache["tibetan_de"] = [r for r in read_tsv("tibetan.tsv") if " " in r[0].strip()]
+        # Tibetan terms (Wylie) in Latin letters in German text: entries of two or more syllables and a few
+        # single syllables that are no German word; others (kun, shing, 'di, mandala ...) would hit ordinary words
+        _cache["tibetan_de"] = [r for r in read_tsv("tibetan.tsv")
+                                if " " in r[0].strip() or r[0] in ("bkram", "bgyi", "mchis")]
         _cache["abbr_de"] = read_tsv("abbreviations_de.tsv")
         _cache["abbr_en"] = read_tsv("abbreviations_en.tsv")
         _cache["acronyms"] = {k: v for k, v, _ in read_tsv("acronyms_de.tsv")}

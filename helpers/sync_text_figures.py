@@ -10,6 +10,11 @@ Timings stay unchanged. For every SRT (in file name order) the matching passage 
 original EPUB is located and aligned word by word; words that differ (Greek letters,
 changed punctuation, written-out numbers ...) are distributed proportionally.
 Results go to <srt_dir>/original/ with the same file names.
+
+Illustrations: with --tts (the TTS EPUB the audio was made from) they are taken from the TTS version
+at their exact place in the spoken text, so a picture can be shown several times and pictures made
+only for listening (formulas, tables) are shown too. The caption is the original's if the same
+image is in the original. A picture that is only in the original is placed as before, with a warning.
 """
 import argparse
 import difflib
@@ -130,6 +135,10 @@ def read_original(path):
     return tokens, [f for f in figures if "pos" in f]
 
 
+def figure_hash(figure):
+    return hashlib.sha1(figure["data"]).hexdigest()
+
+
 def save_figure(figure, out_dir):
     """Store an illustration as PNG in <out_dir>/figures, original colours (transparency on white)."""
     from PIL import Image
@@ -202,7 +211,22 @@ def format_cue(text):
     return "\n".join(textwrap.wrap(text, width)) or text
 
 
-def convert(srt_path, orig_tokens, orig_keys, cursor, out_dir, figures, placed):
+def figures_in(figures, placed, mapping, bounds, start, cues, title):
+    """Illustrations whose place lies in this file: [(index, after_cue)]."""
+    found = []
+    for index, figure in enumerate(figures):
+        relative = figure["pos"] - start
+        if index in placed or not 0 <= relative <= mapping[-1]:
+            continue
+        n = next((k for k in range(len(cues)) if relative < mapping[bounds[k + 1]]), len(cues))
+        found.append((index, max(1, len(title) + n)))
+        placed.add(index)
+    return found
+
+
+def convert(srt_path, orig_tokens, orig_keys, cursor, out_dir, figures, placed, tts=None):
+    """tts: None, or a dict with the TTS version's tokens, keys, figures, placed set, cursor and the
+    hashes of its images (illustrations are then taken from it)."""
     all_cues = parse_srt(srt_path)
     name = os.path.basename(srt_path)
     # a file that starts a chapter begins with its title: keep that entry exactly as spoken
@@ -242,14 +266,32 @@ def convert(srt_path, orig_tokens, orig_keys, cursor, out_dir, figures, placed):
 
     # illustrations inside this file: shown after the subtitle entry that precedes them
     found = []
-    for index, figure in enumerate(figures):
-        relative = figure["pos"] - start
-        if index in placed or not 0 <= relative <= mapping[-1]:
-            continue
-        n = next((k for k in range(len(cues)) if relative < mapping[bounds[k + 1]]), len(cues))
-        found.append({"image": save_figure(figure, out_dir), "caption": figure["caption"],
-                      "after_cue": max(1, len(title) + n)})
-        placed.add(index)
+    if tts is None:
+        for index, after in figures_in(figures, placed, mapping, bounds, start, cues, title):
+            found.append({"image": save_figure(figures[index], out_dir), "caption": figures[index]["caption"],
+                          "after_cue": after})
+    else:
+        tts_start = find_start(srt_keys, tts["keys"], tts["cursor"])
+        if tts_start is None:
+            print(f"WARNING {name}: start not found in the TTS version, illustrations of the original used")
+        else:
+            tts_end = min(len(tts["keys"]), tts_start + int(len(srt_keys) * 1.5) + 300)
+            tts_mapping, _, _ = map_positions(srt_keys, tts["keys"][tts_start:tts_end])
+            for index, after in figures_in(tts["figures"], tts["placed"], tts_mapping, bounds, tts_start, cues, title):
+                figure = tts["figures"][index]
+                found.append({"image": save_figure(figure, out_dir),
+                              "caption": tts["captions"].get(figure_hash(figure), figure["caption"]),
+                              "after_cue": after})
+            tts["cursor"] = tts_start + tts_mapping[-1]
+        # pictures that are only in the original: placed by the original text, as before
+        for index, after in figures_in(figures, placed, mapping, bounds, start, cues, title):
+            if tts_start is not None:
+                if figure_hash(figures[index]) in tts["hashes"]:
+                    continue
+                print(f"WARNING {name}: picture only in the original ({figures[index]['href']}), placed by the original text")
+            found.append({"image": save_figure(figures[index], out_dir), "caption": figures[index]["caption"],
+                          "after_cue": after})
+        found.sort(key=lambda f: f["after_cue"])
     figure_file = os.path.join(out_dir, os.path.splitext(name)[0] + ".figures.json")
     if found:
         with open(figure_file, "w", encoding="utf-8") as f:
@@ -271,6 +313,8 @@ def main():
     parser.add_argument("srt_dir", help="folder with the SRT files from ebook2audio")
     parser.add_argument("original_epub",
                         help="original EPUB; the same EPUB as for the audio if there is no separate TTS version")
+    parser.add_argument("--tts", metavar="EPUB",
+                        help="the TTS EPUB the audio was made from: illustrations are taken from it")
     parser.add_argument("-o", "--out", help="output folder (default: <srt_dir>/original)")
     parser.add_argument("--testrun", action="store_true", help="only the 'TESTRUN - ' files (they are skipped otherwise)")
     args = parser.parse_args()
@@ -285,9 +329,19 @@ def main():
     orig_tokens, figures = read_original(args.original_epub)
     placed = set()
     orig_keys = [k for k, _ in orig_tokens]
+    tts = None
+    if args.tts and os.path.abspath(args.tts) != os.path.abspath(args.original_epub):
+        tts_tokens, tts_figures = read_original(args.tts)
+        captions = {}
+        for figure in figures:                       # caption of the same picture in the original
+            if figure["caption"]:
+                captions.setdefault(figure_hash(figure), figure["caption"])
+        tts = {"keys": [k for k, _ in tts_tokens], "figures": tts_figures, "placed": set(), "cursor": 0,
+               "hashes": {figure_hash(f) for f in tts_figures}, "captions": captions}
+        print(f"Illustrations from the TTS version: {len(tts_figures)} place(s)")
     cursor = 0
     for path in files:
-        cursor = convert(path, orig_tokens, orig_keys, cursor, out_dir, figures, placed)
+        cursor = convert(path, orig_tokens, orig_keys, cursor, out_dir, figures, placed, tts)
     print(f"Done -> {out_dir}")
 
 

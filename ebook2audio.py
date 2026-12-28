@@ -1468,6 +1468,8 @@ def sync_original(args, outdir):
     original = args.original or args.epub
     command = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers",
                                             "sync_text_figures.py"), outdir, original]
+    if args.original:
+        command += ["--tts", args.epub]           # illustrations from the TTS version
     if args.testrun:
         command.append("--testrun")
     print(f"\nSync with the original text and illustrations: {os.path.basename(original)}"

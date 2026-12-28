@@ -293,6 +293,7 @@ def main():
         if start == STEPS.index("srt"):   # normally the audio step syncs; this is the sync alone
             # without a separate original the TTS EPUB is the original (still needed for the illustrations)
             if run("srt", "sync_text_figures.py", [outdir, args.original_epub or args.tts_epub]
+                   + (["--tts", args.tts_epub] if args.original_epub else [])
                    + (["--testrun"] if testrun else []), log):
                 sys.exit("sync_text_figures failed")
 

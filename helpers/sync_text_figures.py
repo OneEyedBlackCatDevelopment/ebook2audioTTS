@@ -183,6 +183,14 @@ def find_start(srt_keys, orig_keys, cursor):
 def map_positions(srt_keys, orig_keys):
     """For every SRT word boundary 0..n, the corresponding boundary in orig_keys."""
     matcher = difflib.SequenceMatcher(None, srt_keys, orig_keys, autojunk=False)
+    # the file ends near its last real match (3+ words): a stray single word further on must not
+    # pull the end of the file past text that comes later in the book
+    real = [b for b in matcher.get_matching_blocks() if b.size >= 3]
+    if real:
+        cut = real[-1].b + real[-1].size + len(srt_keys) - (real[-1].a + real[-1].size)
+        if cut < len(orig_keys):
+            orig_keys = orig_keys[:cut]
+            matcher = difflib.SequenceMatcher(None, srt_keys, orig_keys, autojunk=False)
     mapping = [0] * (len(srt_keys) + 1)
     skipped = set()
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():

@@ -138,7 +138,7 @@ def square_cover(path, out_path):
 
 # ---------------------------------------------------------------- joining
 
-def join_audio(paths, out_dir, fmt="m4b", cover=None, bitrate=64, language=None, album=None, artist=None):
+def join_audio(paths, out_dir, fmt="m4b", cover=None, bitrate=160, language=None, album=None, artist=None):
     """paths: chapter files (MP3, AAC or M4A) in reading order; album / artist: book title and author
     (else from the tags, plain AAC has none). Returns the path of the joined file."""
     if not shutil.which("ffmpeg"):

@@ -1055,8 +1055,8 @@ def build_parser():
     ap.add_argument("--format", choices=["mp3", "aac", "m4a"], default="mp3",
                     help="audio format of the chapter files: mp3, aac (plain AAC, no tags) or m4a (AAC with tags) "
                          "(default: mp3)")
-    ap.add_argument("--bitrate", type=int, default=128, choices=[32, 48, 64, 96, 128, 160],
-                    help="kbit/s for MP3 or AAC (default: 128)")
+    ap.add_argument("--bitrate", type=int, default=160, choices=[32, 48, 64, 96, 128, 160],
+                    help="kbit/s for MP3 or AAC (default: 160)")
     ap.add_argument("--title", help="override the book title used in file names")
     ap.add_argument("--chapters", help="only these chapters, e.g. 3 or 2-5 or 1,4,7 (numbers from the 'ch' column of --dry-run)")
     ap.add_argument("--dry-run", action="store_true", help="only list the planned files, lengths and voice hints, no audio")

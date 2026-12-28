@@ -119,7 +119,7 @@ Wichtige Optionen:
 |---|---|
 | `-l de \| en-us \| en-gb` | **Pflicht**: Sprache des Buchs |
 | `--list-voices` | alle Stimmen der Engine (Name, Geschlecht, Sprache, Quelle) und welche Stimme hinter male_1 … female_4 steht; ohne EPUB, mit `-l` nur diese Sprache, mit `-e kokoro` die installierten Kokoro-Stimmen |
-| `--format mp3 \| aac \| m4a` | Format der Kapiteldateien (Standard mp3); `aac` ist reines AAC ohne Tags (Titel nur im Dateinamen), `m4a` ist AAC mit Tags. `--bitrate` gilt für alle drei |
+| `--format mp3 \| aac \| m4a` | Format der Kapiteldateien (Standard mp3); `aac` ist reines AAC ohne Tags (Titel nur im Dateinamen), `m4a` ist AAC mit Tags. `--bitrate` gilt für alle drei (Standard 160 kbit/s) |
 | `--original buch.epub` | Original-EPUB, wenn aus einer TTS-Fassung gelesen wird. Nach dem Audio werden standardmäßig die Untertitel mit seinem Text abgeglichen und seine Illustrationen gefunden (`original/`); ohne `--original` gilt das gelesene EPUB als Original. Mit `--no-srt` kein Abgleich |
 | `--sync-only` | kein Audio: nur der Abgleich mit dem Original (wie nach dem Audio), mit den vorhandenen Dateien |
 | `--create-m4b` | am Ende ein M4B in `output/<Buch>/komplett/`: Kapitel; Buchcover als Titelbild, quadratisch durch Ränder in der Durchschnittsfarbe der Coverränder; der Text als Untertitelspur (mov_text, aus `original/`); die Illustrationen als Einträge `----:audiobook:illustration-001` … mit `{"start", "stop", "caption"}` und dem Bild als JPEG (höchstens 1920 × 1080). AAC und M4A werden nicht neu codiert, MP3 wird zu AAC. Mit `--resume` werden vorhandene Dateien genommen. Auch einzeln: `python3 helpers/join_audio.py <Ordner> -l de` |

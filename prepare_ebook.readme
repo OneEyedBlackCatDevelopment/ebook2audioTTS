@@ -121,9 +121,12 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    speakers at the end.
 
 5. Small fixes for reading aloud (only these, change as little as possible):
-   - Slash between words: replace it with a space,
-     "der/die Spielleiter" -> "der die Spielleiter", "Tag/Abend" -> "Tag Abend".
-     Keep slashes in web addresses, file paths and fractions like 1/2.
+   - Slash between words, with or without spaces around it: replace it with a space,
+     "der/die Spielleiter" -> "der die Spielleiter", "Tag/Abend" -> "Tag Abend",
+     "male/male" -> "male male", "Hunger / Thirst" -> "Hunger Thirst". Between parts of a list of
+     amounts use a comma: "24 hours a day / 7 days a week" -> "24 hours a day, 7 days a week".
+     Keep slashes in web addresses, file paths, fractions like 1/2 and in forms of the
+     pronunciation lists (D/s, 9/11, 24/7).
    - Roman numerals: the TTS spells them letter by letter, so write them the way they are said,
      "Henry VIII" -> "Henry the Eighth", "Ludwig XIV." -> "Ludwig der Vierzehnte",
      "Kapitel IV" -> "Kapitel 4", "Teil II" -> "Teil 2", "World War II" -> "World War 2",

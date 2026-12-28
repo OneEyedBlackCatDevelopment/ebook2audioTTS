@@ -179,7 +179,8 @@ class Text:
             text = re.sub(r"\s+", " ", text)
             if text.strip():
                 result.append((lang, text.strip() if not result else text))
-        return [(lang, re.sub(r"([(\[„»])\s+", r"\1", re.sub(r"\s+([,.!?;:)\]])", r"\1", t)).strip())
+        return [(lang, re.sub(r"([(\[„])\s+", r"\1", re.sub(r"\s+([,.!?;:)\]])", r"\1", t))
+                 .replace("»", '"').replace("«", '"').strip())          # guillemets in both directions -> "
                 for lang, t in result if t.strip()]
 
 

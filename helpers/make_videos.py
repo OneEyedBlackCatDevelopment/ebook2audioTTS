@@ -95,7 +95,7 @@ def main():
                         help="switch images this many seconds before the subtitle time (default: 0.3)")
     parser.add_argument("--fps", type=int, default=10, help="frame rate; sets how exactly images switch (default: 10)")
     parser.add_argument("--crf", type=int, default=23, help="video quality, lower = better and bigger (default: 23)")
-    parser.add_argument("--audio-bitrate", type=int, default=128, help="AAC bitrate in kbit/s (default: 128)")
+    parser.add_argument("--audio-bitrate", type=int, default=160, help="AAC bitrate in kbit/s (default: 160)")
     parser.add_argument("--resume", action="store_true", help="skip videos that already exist (size > 0)")
     args = parser.parse_args()
 

@@ -47,7 +47,7 @@ def lists():
     if not _cache:
         _cache["foreign"] = read_tsv("pronounce_hints_de.tsv")      # English, French, Italian, Spanish ...
         _cache["english"] = _cache["foreign"]
-        _cache["pronounce"] = read_tsv("pronounce.tsv")
+        _cache["hints_en"] = read_tsv("pronounce_hints_en.tsv")       # English books
         _cache["abbr_de"] = read_tsv("abbreviations_de.tsv")
         _cache["abbr_en"] = read_tsv("abbreviations_en.tsv")
         _cache["acronyms"] = {k: v for k, v, _ in read_tsv("acronyms_de.tsv")}
@@ -360,7 +360,7 @@ TLD_DE = {"de": "deh eh", "at": "ah teh", "ch": "tseh hah", "eu": "eh uh", "uk":
 
 
 def word_in_address(part, lang):
-    for key, value, exact in lists()["pronounce"]:
+    for key, value, exact in (lists()["hints_en"] if lang != "de" else []):
         if (part == key) if exact else (part.lower() == key.lower()):
             return value
     if lang == "de":
@@ -1138,7 +1138,8 @@ def prepare(text, lang="de", para_start=False):
     if lang == "de":                                        # before Sanskrit: Jalapeño, Señor
         word_list(t, lists()["foreign"], "de")
     foreign_scripts(t)
-    word_list(t, lists()["pronounce"], lang)
+    if lang == "en":
+        word_list(t, lists()["hints_en"], "en")
     if lang == "de":
         t.sub(r"\bW-LAN\b", lambda m, b, a: lists()["acronyms"].get("W-LAN", "weh-lahn"))
     digit_strings(t)

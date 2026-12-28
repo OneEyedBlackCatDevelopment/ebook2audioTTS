@@ -210,7 +210,7 @@ Señora	Senjora	seˈɲora
 mañana	manjana	maˈɲana
 
 # Tibetan / Sanskrit names and terms in Latin letters (German reading: y→j, ch→tsch, sh→sch, v→w)
-# Lojong is in pronounce.tsv (all books, also English): lo dschong
+lojong	lo dschong	ˈloːdʒɔŋ
 Geshe	Gesche
 Rakshita	Rakschita
 Atisha	Atischa
@@ -283,3 +283,12 @@ Abhisamaya	Abhisamaja
 # Englische Ausdrücke mit Zahlen
 9/11	nein ileven
 =D/s	De Ess	ˌdiː ˈɛs
+
+# German words with a reading hint
+beinhalten	be-inhalten
+beinhaltet	be-inhaltet
+beinhaltete	be-inhaltete
+beinhalteten	be-inhalteten
+beinhaltest	be-inhaltest
+beinhaltend	be-inhaltend
+Beinhaltung	Be-inhaltung

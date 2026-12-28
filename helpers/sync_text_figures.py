@@ -81,10 +81,13 @@ def figure_caption(img):
 
 def is_decoration(img, uses):
     """Ornaments: no figure frame and no caption, and at the end of a chapter or used several times.
-    Anything else counts as an illustration."""
+    A picture alone on its own page is never an ornament. Anything else counts as an illustration."""
     container, caption = figure_caption(img)
     if container or caption:
         return False
+    body = img.find_parent("body")
+    if body is not None and not body.get_text(strip=True):
+        return False                                   # full-page picture
     text_after = "".join(img.find_all_next(string=True)).split()
     return not text_after or uses >= 3
 

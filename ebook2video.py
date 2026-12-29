@@ -95,6 +95,16 @@ def audio_format(passthrough):
     return "mp3"
 
 
+def audio_bitrate(passthrough):
+    """--bitrate of ebook2audio among the passed-on options (default 160), also used for the video sound."""
+    for n, item in enumerate(passthrough):
+        if item == "--bitrate" and n + 1 < len(passthrough):
+            return passthrough[n + 1]
+        if item.startswith("--bitrate="):
+            return item.split("=", 1)[1]
+    return "160"
+
+
 def dry_run_report(args, passthrough, outdir, testrun, language):
     """Planned audio files (from ebook2audio --dry-run), the steps and checks of tools and files."""
     import shutil
@@ -299,7 +309,8 @@ def main():
 
         if start <= STEPS.index("frames") and run("frames", "video_frames.py", [outdir], log):
             sys.exit("video_frames failed")
-        if start <= STEPS.index("videos") and run("videos", "make_videos.py", [outdir, "-l", language], log):
+        if start <= STEPS.index("videos") and run("videos", "make_videos.py", [outdir, "-l", language,
+                                                                     "--audio-bitrate", audio_bitrate(passthrough)], log):
             sys.exit("make_videos failed")
         if testrun:
             line = f"[{stamp()}] TESTRUN DONE in {(time.time() - began) / 60:.1f} min"

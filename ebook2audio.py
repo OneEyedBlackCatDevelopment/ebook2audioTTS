@@ -1503,7 +1503,8 @@ def join_book(args, all_paths, outdir, book_title=None, author=None):
               "(make them with --resume)")
     if args.create_m4b:
         cover = epub_cover(args.original or args.epub, outdir) or epub_cover(args.epub, outdir)
-        join_audio.join_audio(present, outdir, "m4b", cover, language=args.lang[:2], album=book_title, artist=author)
+        join_audio.join_audio(present, outdir, "m4b", cover, bitrate=args.bitrate, language=args.lang[:2],
+                              album=book_title, artist=author)
         if cover:
             os.remove(cover)
     if args.join == "mp3":

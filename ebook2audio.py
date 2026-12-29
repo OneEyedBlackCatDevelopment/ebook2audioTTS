@@ -177,6 +177,34 @@ def split_sentences(text):
     return [s for s in sentences if s.strip()]
 
 
+DOTS = re.compile(r"(?:\s?\.){3,}|\s?…")   # "...", "....", ". . .", "…": a pause (--dot-pause)
+
+
+def split_dots(text):
+    """'wait.... you can' -> [('wait', True, 'wait...'), ('you can', False, 'you can')]:
+    spoken text, dots after it (a pause follows), text for the subtitle."""
+    parts = DOTS.split(text)
+    pieces = []
+    for n, part in enumerate(parts):
+        dotted = n < len(parts) - 1
+        closing = re.match(r"\s*[”’«»\"')]+(?=\s|$)", part) if pieces else None
+        if closing and any(ch.isalnum() for ch in part):         # 'wait....” and' -> the quote ends 'wait'
+            spoken, was_dotted, shown = pieces[-1]
+            pieces[-1] = (spoken, was_dotted, shown + closing.group().strip())
+            part = part[closing.end():]
+        if part.strip() and any(ch.isalnum() for ch in part):
+            pieces.append((part.strip(), dotted, part.strip() + ("..." if dotted else "")))
+        elif pieces and (dotted or part.strip()):      # only dots or a closing quote: belongs to the piece before
+            spoken, was_dotted, shown = pieces[-1]
+            pieces[-1] = (spoken, was_dotted or dotted, shown + part.strip() + ("..." if dotted else ""))
+    return pieces or [(text, False, text)]
+
+
+def seconds_arg(value):
+    """'3', '3s' or '1.5 s' -> seconds."""
+    return float(str(value).strip().rstrip("sS").strip())
+
+
 def parse_chapter_selection(spec, count):
     if not spec:
         return list(range(1, count + 1))
@@ -633,6 +661,8 @@ def estimate_seconds(kind, text, args):
     seconds = len(text) / CHARS_PER_SECOND / speed
     if args.sentence_pause > 0:
         seconds += (len(split_sentences(text)) - 1) * max(0.0, args.sentence_pause - 0.35)
+    if kind != "heading":
+        seconds += len([p for p in split_dots(text) if p[1]]) * args.dot_pause
     if kind == "heading":
         return seconds + 2 * args.heading_pause + args.paragraph_pause
     return seconds + args.paragraph_pause
@@ -804,6 +834,8 @@ class Narrator:
         return kokoro, style, model_key != "default"
 
     sentence_pause = 0.0
+    dot_pause = 0.0       # pause after "...", "....", "…"
+    ends_dotted = False   # the last speak() ended with dots
     plain = False         # --plain-text: no text preparation
     prep_lang = "de"      # language of the text given to speak() (book language or lang="..." part)
     para_start = False    # the text starts a paragraph (for "1." -> "Erstens.")
@@ -816,16 +848,23 @@ class Narrator:
 
     def speak(self, kokoro, style, text, speed, lang):
         """Speak each sentence separately and insert a pause between sentences."""
-        units = []  # (text, starts_new_sentence)
+        units = []  # (text, starts_new_sentence, dots after it)
         sentences = split_sentences(text) if self.sentence_pause > 0 else [text]
         for sentence in sentences:
-            for n, chunk in enumerate(split_into_chunks(sentence)):
-                units.append((chunk, n == 0))
+            parts = split_dots(sentence) if self.dot_pause > 0 else [(sentence, False, sentence)]
+            for k, (part, dotted, shown) in enumerate(parts):
+                chunks = split_into_chunks(part)
+                for n, chunk in enumerate(chunks):
+                    last = n == len(chunks) - 1
+                    units.append((chunk, n == 0 and k == 0, dotted and last,
+                                  chunk + shown[len(part):] if last else chunk))   # subtitle keeps dots, quotes
         gap = np.zeros(int(SAMPLE_RATE * self.sentence_pause), dtype=np.float32)
+        dot_gap = np.zeros(int(SAMPLE_RATE * self.dot_pause), dtype=np.float32)
+        self.ends_dotted = bool(units) and units[-1][2]
         pieces, position = [], 0
         self.last_cues = []  # (start, end, text) in samples, one per sentence, relative to the result
         unspeakable = np.zeros(int(SAMPLE_RATE * UNSPEAKABLE_PAUSE), dtype=np.float32)
-        for number, (unit, new_sentence) in enumerate(units):
+        for number, (unit, new_sentence, dotted, subtitle) in enumerate(units):
             samples = None
             began = time.time()
             if any(ch.isalnum() for ch in unit):
@@ -847,19 +886,24 @@ class Narrator:
                 pieces.append(unspeakable)
                 position += len(unspeakable)
                 continue
-            if pieces and new_sentence and len(gap):
+            if pieces and units[number - 1][2] and len(dot_gap):    # "..." before this piece
+                pieces.append(dot_gap)
+                position += len(dot_gap)
+            elif pieces and new_sentence and len(gap):
                 pieces.append(gap)
                 position += len(gap)
             samples = samples.astype(np.float32)
             last = number == len(units) - 1
-            pause = self.end_pause if last else ("sentence" if units[number + 1][1] else "chunk")
+            pause = (("dots" if dotted else self.end_pause) if last
+                     else "dots" if dotted else "sentence" if units[number + 1][1] else "chunk")
             print(progress_line(self.block, self.role, pause, self.voice_label, len(samples) / SAMPLE_RATE,
                                 time.time() - began, unit_spoken), flush=True)
+            cue_text = subtitle
             if new_sentence or not self.last_cues:
-                self.last_cues.append([position, position + len(samples), unit])
+                self.last_cues.append([position, position + len(samples), cue_text])
             else:  # continuation of a long sentence
                 self.last_cues[-1][1] = position + len(samples)
-                self.last_cues[-1][2] += " " + unit
+                self.last_cues[-1][2] += " " + cue_text
             pieces.append(samples)
             position += len(samples)
         return np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.float32)
@@ -1051,6 +1095,8 @@ def build_parser():
     ap.add_argument("--heading-pause", type=float, default=1.0, help="extra pause before/after headings in s, on top of the paragraph pause (default: 1.0)")
     ap.add_argument("--paragraph-pause", type=float, default=1.5, help="pause after paragraphs in s (default: 1.5)")
     ap.add_argument("--sentence-pause", type=float, default=1.0, help="pause between sentences in s (default: 1.0)")
+    ap.add_argument("--dot-pause", type=seconds_arg, default=None, metavar="SECONDS",
+                    help='pause at "...", "...." and "…" in s, e.g. 3 or 3s (default: the paragraph pause; 0 = no pause)')
     ap.add_argument("--max-minutes", type=float, default=25.0, help="split chapters longer than this (estimated, default: 25)")
     ap.add_argument("--format", choices=["mp3", "aac", "m4a"], default="mp3",
                     help="audio format of the chapter files: mp3, aac (plain AAC, no tags) or m4a (AAC with tags) "
@@ -1157,7 +1203,7 @@ def settings_lines(args):
                                 f"{args.speed:g}, headings {args.heading_speed or args.speed:g}")
         + f", data-speed words: {'short pause around them' if pocket else f'speed {SLOW_SPEED:g} unless set'}",
         f"Pauses:          sentence {args.sentence_pause:g} s, paragraph {args.paragraph_pause:g} s, "
-        f"heading +{args.heading_pause:g} s, voice switch {SWITCH_PAUSE:g} s" + (", comma cut 0.35 s" if pocket else ""),
+        f"heading +{args.heading_pause:g} s, dots {args.dot_pause:g} s, voice switch {SWITCH_PAUSE:g} s" + (", comma cut 0.35 s" if pocket else ""),
         f"Split files at:  {args.max_minutes:g} min, {args.format.upper()} {args.bitrate} kbit/s",
         "Sync:            " + ("- (--no-srt)" if args.no_srt else
                                f"subtitles + illustrations from {os.path.basename(args.original or args.epub)}"
@@ -1321,7 +1367,9 @@ class Voices:
                                       else "switch")
             if audio:                                   # pause before this piece
                 previous = pieces[number - 1]
-                if slow or previous[2]:
+                if narrator.ends_dotted and narrator.dot_pause > 0:
+                    gap = narrator.dot_pause
+                elif slow or previous[2]:
                     gap = SLOW_PAUSE
                 elif new_sentence_after(previous[1], part, previous[0] != key):
                     gap = args.sentence_pause
@@ -1363,6 +1411,8 @@ class Voices:
                     merged.append([start, end, cue_text])
             cues = [tuple(c) for c in merged]
         narrator.last_cues = cues
+        if kind == "text" and narrator.ends_dotted and narrator.dot_pause > args.paragraph_pause:
+            audio.append(silence(narrator.dot_pause - args.paragraph_pause))   # longer than the paragraph pause
         return np.concatenate(audio) if audio else silence(0)
 
 
@@ -1486,6 +1536,8 @@ def main():
         ap.print_help()
         sys.exit(0)
     args = ap.parse_args()
+    if args.dot_pause is None:
+        args.dot_pause = args.paragraph_pause
     if args.list_voices:
         list_voices(args)
         return
@@ -1585,6 +1637,7 @@ def main():
     else:
         narrator = Narrator()
     narrator.sentence_pause = args.sentence_pause
+    narrator.dot_pause = args.dot_pause
     narrator.plain = args.plain_text
     voices = Voices(narrator, args)
     voices.get(args.voice)                       # fails early if a voice is unknown

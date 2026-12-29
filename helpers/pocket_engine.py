@@ -130,6 +130,8 @@ def numbers_to_words(text, lang):
 class PocketNarrator:
     """resolve_voice() and speak() like the Kokoro Narrator in ebook2audio, so the rest of the workflow is unchanged."""
     sentence_pause = 0.0
+    dot_pause = 0.0       # pause after "...", "....", "…"
+    ends_dotted = False   # the last speak() ended with dots
 
     plain = False         # --plain-text: no text preparation (only the old number rules)
     prep_lang = "de"      # language of the text given to speak()
@@ -226,24 +228,31 @@ class PocketNarrator:
 
     def speak(self, model, name, text, speed, lang):
         """Each sentence separately (long ones in comma pieces), with pauses; cues per sentence."""
-        from ebook2audio import split_sentences, UNSPEAKABLE_PAUSE, progress_line
+        from ebook2audio import split_sentences, split_dots, UNSPEAKABLE_PAUSE, progress_line
         pieces, position, self.last_cues = [], 0, []
         gap = np.zeros(int(SAMPLE_RATE * self.sentence_pause), dtype=np.float32)
         comma = np.zeros(int(SAMPLE_RATE * COMMA_PAUSE), dtype=np.float32)
+        dots = np.zeros(int(SAMPLE_RATE * self.dot_pause), dtype=np.float32)
         if self.plain:
             text = re.sub(r"\s*;", ".", text)   # a semicolon is read like a full stop (text_prep does it otherwise)
         units = []          # (text, starts a sentence, pause after it)
         for sentence in split_sentences(text):
             if not any(ch.isalnum() for ch in sentence):     # "* * *" etc.: a pause instead of speech
-                units.append((sentence, True, "silence"))
+                units.append((sentence, True, "silence", sentence))
                 continue
-            parts = split_long(sentence)
-            for n, part in enumerate(parts):
-                units.append((part, n == 0, "comma" if n < len(parts) - 1 else "sentence"))
-        if units and units[-1][2] != "silence":
-            units[-1] = units[-1][:2] + (self.end_pause,)
+            dotted_parts = split_dots(sentence) if self.dot_pause > 0 else [(sentence, False, sentence)]
+            for k, (dotted_part, dotted, shown) in enumerate(dotted_parts):
+                parts = split_long(dotted_part)
+                for n, part in enumerate(parts):
+                    last = n == len(parts) - 1
+                    units.append((part, n == 0 and k == 0,
+                                  "dots" if dotted and last else "sentence" if last else "comma",
+                                  part + shown[len(dotted_part):] if last else part))   # subtitle keeps dots, quotes
+        self.ends_dotted = bool(units) and units[-1][2] == "dots"
+        if units and units[-1][2] not in ("silence", "dots"):
+            units[-1] = units[-1][:2] + (self.end_pause, units[-1][3])
         from ebook2audio import prepared, join_segments
-        for index, (part, new_sentence, pause_after) in enumerate(units):
+        for index, (part, new_sentence, pause_after, subtitle) in enumerate(units):
             if pause_after == "silence":
                 pause = np.zeros(int(SAMPLE_RATE * UNSPEAKABLE_PAUSE), dtype=np.float32)
                 pieces.append(pause)
@@ -251,7 +260,7 @@ class PocketNarrator:
                 print(progress_line(self.block, "-", "silence", "", UNSPEAKABLE_PAUSE, 0, part))
                 continue
             if pieces:
-                pause = gap if new_sentence else comma
+                pause = dots if units[index - 1][2] == "dots" else gap if new_sentence else comma
                 pieces.append(pause)
                 position += len(pause)
             began = time.time()
@@ -268,11 +277,12 @@ class PocketNarrator:
             shown = " | ".join(t if l == self.book_lang else f"[{l}] {t}" for l, t in segments)
             print(progress_line(self.block, self.role, pause_after, name, len(samples) / SAMPLE_RATE,
                                 time.time() - began, shown, expected, warning), flush=True)
+            cue_text = subtitle
             if new_sentence or not self.last_cues:
-                self.last_cues.append([position, position + len(samples), part])
+                self.last_cues.append([position, position + len(samples), cue_text])
             else:                                       # continuation of a long sentence
                 self.last_cues[-1][1] = position + len(samples)
-                self.last_cues[-1][2] += " " + part
+                self.last_cues[-1][2] += " " + cue_text
             pieces.append(samples)
             position += len(samples)
         return np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.float32)

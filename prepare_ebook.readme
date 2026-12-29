@@ -133,6 +133,13 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
      "Act I, Scene I" -> "Act 1, Scene 1", "Vol. III" -> "Vol. 3" (numbers of parts, acts, scenes, volumes
      always as digits 1, 2, 3 ...; only rulers and popes get the ordinal word).
      Letters that only look like Roman numerals stay: "Washington DC", "Joanna L. Krotz", "CD".
+     This applies to the whole TTS EPUB, not only to the text that is read: headings, running text
+     ("Welcome to Part IV" -> "Welcome to Part 4", "Parts II and III" -> "Parts 2 and 3"), the title
+     page, the metadata (title, subtitle, description: "Volume I" -> "Volume 1"), the <title> of every
+     file, the contents (nav and NCX) and the file name of the TTS EPUB.
+     Last step before delivering: search the whole TTS EPUB (all files, including the OPF and NCX) for
+     Roman numerals (I, II, III, IV, V, VI ... as whole words) and fix every hit that is a number.
+     Check each hit, because "I" is also the English word "I".
    - Abbreviations with more than one meaning: write them out as meant,
      "min. 5 min." -> "mindestens 5 Minuten", "Es dauert 5 min." -> "Es dauert 5 Minuten".
    - Numbers used as labels in the middle of a sentence: write them as a person would say them,

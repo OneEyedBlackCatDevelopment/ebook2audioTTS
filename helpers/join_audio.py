@@ -17,6 +17,9 @@ M4B:
   (at most 1920 x 1080). Shown from 10 s before their place in the text until 30 s after it; if another
   illustration is still shown, a new one starts exactly at its place; a new one ends the one before;
   every illustration ends with its chapter.
+- the level of each chapter (1 = top level of the book's contents, 2 = below it ...) as the metadata entry
+  ----:audiobook:chapter-levels, a UTF-8 JSON list [{"chapter": 1, "title": "...", "start": s, "level": 1}, ...]
+  (from <folder>/chapter-levels.json, written by ebook2audio; without that file no levels)
 MP3: copied without encoding again, chapters as ID3 CHAP frames.
 """
 import argparse
@@ -157,7 +160,8 @@ def join_audio(paths, out_dir, fmt="m4b", cover=None, bitrate=160, language=None
         if chapters and chapters[-1]["title"] == title:
             chapters[-1]["end"] = offset + item["duration"]
         else:
-            chapters.append({"title": title, "start": offset, "end": offset + item["duration"]})
+            chapters.append({"title": title, "start": offset, "end": offset + item["duration"],
+                             "level": chapter_level(item["path"])})
         item["chapter"] = len(chapters) - 1
         offset += item["duration"]
 
@@ -216,6 +220,9 @@ def join_audio(paths, out_dir, fmt="m4b", cover=None, bitrate=160, language=None
             sys.exit("ffmpeg failed")
         if fmt == "m4b":
             add_pictures(part, cover, illustrations, tmp)
+            if all(ch["level"] for ch in chapters):
+                add_levels(part, chapters)
+                print(f"  chapter levels: {', '.join(f'{n} x level {l}' for l, n in sorted(count_levels(chapters).items()))}")
             if subtitles:
                 print(f"  subtitles: {'original text' if sources == 'original' else 'TTS text'} (mov_text)")
             print(f"  illustrations: {len(illustrations)}" + (", cover: square" if cover else ", no cover"))
@@ -265,6 +272,38 @@ def book_illustrations(items, chapters):
         for start, stop, figure in illustration_times(chapter_places, chapter["start"], chapter["end"]):
             result.append((start, stop, figure.get("caption") or "", figure["path"]))
     return result
+
+
+_levels = {}
+
+
+def chapter_level(path):
+    """Level of a chapter file from <folder>/chapter-levels.json (None if the file is not there)."""
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder not in _levels:
+        try:
+            with open(os.path.join(folder, "chapter-levels.json"), encoding="utf-8") as f:
+                _levels[folder] = {e["file"]: e["level"] for e in json.load(f)}
+        except (OSError, ValueError, KeyError):
+            _levels[folder] = {}
+    return _levels[folder].get(os.path.basename(path))
+
+
+def count_levels(chapters):
+    counts = {}
+    for ch in chapters:
+        counts[ch["level"]] = counts.get(ch["level"], 0) + 1
+    return counts
+
+
+def add_levels(path, chapters):
+    """The chapter levels as metadata entry ----:audiobook:chapter-levels (JSON list)."""
+    from mutagen.mp4 import MP4, MP4FreeForm, AtomDataType
+    info = json.dumps([{"chapter": n, "title": ch["title"], "start": round(ch["start"], 3), "level": ch["level"]}
+                       for n, ch in enumerate(chapters, 1)], ensure_ascii=False)
+    m4b = MP4(path)
+    m4b["----:audiobook:chapter-levels"] = [MP4FreeForm(info.encode("utf-8"), dataformat=AtomDataType.UTF8)]
+    m4b.save()
 
 
 def add_pictures(path, cover, illustrations, tmp):

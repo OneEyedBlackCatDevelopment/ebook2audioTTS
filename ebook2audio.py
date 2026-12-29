@@ -24,6 +24,7 @@ import engine_switch  # noqa: E402
 if __name__ == "__main__":
     engine_switch.switch(__file__)           # continue in ~/ebook2audio/tts-engine/<engine>/.venv
 
+import json
 import re
 import subprocess
 import time
@@ -668,6 +669,15 @@ def estimate_seconds(kind, text, args):
     return seconds + args.paragraph_pause
 
 
+def write_levels(outdir, files, paths):
+    """<outdir>/chapter-levels.json: the level of each chapter file (1 = top level of the contents),
+    for the M4B (join_audio stores it as ----:audiobook:chapter-levels)."""
+    entries = [{"file": os.path.basename(p), "title": f["chapter"]["name"] + f["suffix"], "level": f["chapter"]["level"]}
+               for f, p in zip(files, paths)]
+    with open(os.path.join(outdir, "chapter-levels.json"), "w", encoding="utf-8") as out:
+        json.dump(entries, out, ensure_ascii=False, indent=1)
+
+
 def plan_files(chapters, args):
     """Decide up front which blocks go into which file, so numbering never changes.
 
@@ -730,22 +740,24 @@ def read_book(path):
     title = first_meta("title") or os.path.splitext(os.path.basename(path))[0]
     author = first_meta("creator")
 
-    toc_titles = {}
+    toc_titles, toc_depth = {}, {}      # file -> title and level (1 = top) in the table of contents
 
-    def walk_toc(entries):
+    def walk_toc(entries, depth=1):
         for entry in entries:
             if isinstance(entry, tuple):
                 section, children = entry
-                walk_toc([section])
-                walk_toc(children)
+                walk_toc([section], depth)
+                walk_toc(children, depth + 1)
                 continue
             href, entry_title = getattr(entry, "href", None), getattr(entry, "title", None)
             if href and entry_title:
                 toc_titles.setdefault(href.split("#")[0], clean_text(entry_title))
+                toc_depth.setdefault(href.split("#")[0], depth)
 
     walk_toc(book.toc)
 
     chapters = []
+    file_level = 1                       # files that are not in the contents keep the level before them
     for item_id, _linear in book.spine:
         item = book.get_item_with_id(item_id)
         if item is None or item.get_type() != ebooklib.ITEM_DOCUMENT or isinstance(item, epub.EpubNav):
@@ -775,12 +787,16 @@ def read_book(path):
             blocks = [("text", clean_text(line), None)
                       for line in body.get_text("\n").split("\n") if clean_text(line)]
 
-        current = {"blocks": [], "toc_title": toc_titles.get(item.get_name())}
+        file_level = toc_depth.get(item.get_name(), file_level)
+        first_heading = next((level for kind, _, level in blocks if kind == "heading"), None)
+        current = {"blocks": [], "toc_title": toc_titles.get(item.get_name()), "level": file_level}
         for kind, text, level in blocks:
-            # a top-level heading after body text starts a new chapter within the same file
+            # a top-level heading after body text starts a new chapter within the same file;
+            # it is one level deeper if its heading is lower than the file's first heading (h2 under h1)
             if kind == "heading" and level <= 2 and any(k == "text" for k, _ in current["blocks"]):
                 chapters.append(current)
-                current = {"blocks": [], "toc_title": None}
+                current = {"blocks": [], "toc_title": None,
+                           "level": file_level + (1 if first_heading and level > first_heading else 0)}
             current["blocks"].append((kind, text))
         if current["blocks"]:
             chapters.append(current)
@@ -1623,6 +1639,7 @@ def main():
             os.path.isfile(p) and os.path.getsize(p) > 0 for p, f in zip(all_paths, files)
             if f["chapter_number"] in selection):
         print("All files of the selection exist (--resume), nothing to read.")
+        write_levels(outdir, files, all_paths)
         synced = sync_original(args, outdir)
         join_book(args, all_paths, outdir, book_title, author)
         if not synced:
@@ -1650,6 +1667,7 @@ def main():
 
     outdir = args.outdir or os.path.join(OUTPUT, safe_filename(book_title))
     os.makedirs(outdir, exist_ok=True)
+    write_levels(outdir, files, all_paths)
 
     selected = [f for f in files if f["chapter_number"] in selection]
     if args.testrun:

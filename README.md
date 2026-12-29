@@ -129,6 +129,7 @@ Wichtige Optionen:
 | `--voice-map Hiob=charles,Zitat=female_4` | Stimmen einzelner Sprecher überschreiben (mit Warnung) |
 | `-s`, `--heading-speed` | Tempo, nur Kokoro |
 | `--sentence-pause 1.0`, `--paragraph-pause 1.5`, `--heading-pause 1.0` | Pausen in Sekunden |
+| `--dot-pause 3s` | Pause bei „...“, „....“, „. . .“ und „…“ in Sekunden (`3` oder `3s`); Standard: so lang wie `--paragraph-pause`, `0` = keine Pause. Die Punkte werden nicht gesprochen, im Untertitel bleiben sie |
 | `--max-minutes 25` | längere Kapitel werden nach einem Absatz geteilt (Part 1, Part 2 …), nie zwischen Überschrift und erstem Absatz; ein sehr kurzer Rest kommt zum vorigen Teil |
 | `--chapters 3`, `2-5`, `1,4` | Auswahl (Nummern aus der `ch`-Spalte von `--dry-run`) |
 | `--testrun`, `--testrun-seconds 60` | nur der Anfang jedes Kapitels, Dateien beginnen mit `TESTRUN - ` |

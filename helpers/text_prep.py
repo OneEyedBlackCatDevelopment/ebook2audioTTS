@@ -183,9 +183,51 @@ class Text:
             text = re.sub(r"\s+", " ", text)
             if text.strip():
                 result.append((lang, text.strip() if not result else text))
-        return [(lang, re.sub(r"([(\[„])\s+", r"\1", re.sub(r"\s+([,.!?;:)\]])", r"\1", t))
-                 .replace("»", '"').replace("«", '"').strip())          # guillemets in both directions -> "
+        return [(lang, plain_quotes(re.sub(r"([(\[„])\s+", r"\1", re.sub(r"\s+([,.!?;:)\]])", r"\1", t))).strip())
                 for lang, t in result if t.strip()]
+
+
+DOUBLE_QUOTES = "„“”»«›‹‚"          # always quotation marks
+LETTER = re.compile(r"[^\W\d_]")
+
+
+def plain_quotes(text):
+    """Every kind of quotation mark -> " (the models read some of them as a sound, like a short "k").
+    „ “ ” » « › ‹ ‚ always; ‘ ’ ' only as quotation marks: an apostrophe between letters or at the end
+    of a word without an open single quote stays (geht’s, don’t, the students’ books, rock ’n’ roll)."""
+    out, open_single = [], False
+    for i, ch in enumerate(text):
+        before = text[i - 1] if i else " "
+        after = text[i + 1] if i + 1 < len(text) else " "
+        if ch in DOUBLE_QUOTES:
+            if ch == "‚":
+                open_single = True
+            out.append('"')
+        elif ch in "‘’'":
+            inside = LETTER.match(before) and LETTER.match(after)
+            if inside:
+                out.append(ch)                                   # apostrophe: geht’s, don’t
+            elif open_single and not LETTER.match(after):
+                out.append('"')                                  # closing: ‚so‘, ‘so’, 'so'
+                open_single = False
+            elif not LETTER.match(before) and LETTER.match(after) and ch != "’" and closes_later(text, i + 1):
+                out.append('"')                                  # opening: ‘so’, 'so'
+                open_single = True
+            else:
+                out.append(ch)                                   # students’, ’tis, ’n’
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def closes_later(text, start):
+    """Is there a closing single quote later on: ‘ ’ ' after a letter or punctuation and not before a letter?"""
+    for j in range(start, len(text)):
+        if text[j] in "‘’'":
+            prev, nxt = text[j - 1], text[j + 1] if j + 1 < len(text) else " "
+            if (LETTER.match(prev) or prev in ".,!?;:…") and not LETTER.match(nxt):
+                return True
+    return False
 
 
 # ---------------------------------------------------------------- foreign scripts
@@ -1185,6 +1227,8 @@ def show(segments, book_lang="de"):
 # ---------------------------------------------------------------- self-test
 
 TESTS_DE = [
+    ("›Du hast ihn losgelassen!‹ ›Bitte,‹ sagte die Linke.", "\"Du hast ihn losgelassen!\" \"Bitte,\" sagte die Linke."),
+    ("„So“ und ‚so‘ und »so« geht’s nicht.", "\"So\" und \"so\" und \"so\" geht’s nicht."),
     ("Er kam; sie ging.", "Er kam. sie ging."),
     ("Im Saal waren 1.000 Lampen.", "Im Saal waren eintausend Lampen."),
     ("Der Kurs beginnt um 14:30 Uhr.", "Der Kurs beginnt um vierzehn Uhr dreißig."),
@@ -1362,6 +1406,8 @@ TESTS_DE = [
     ("In 1. Linie gilt das.", "In erster Linie gilt das."),
 ]
 TESTS_EN = [
+    ("“my” and ‘my’ – don’t, the students’ books, rock ’n’ roll.", "\"my\" and \"my\", don’t, the students’ books, rock ’n’ roll."),
+    ("He said 'stop' and didn't.", "He said \"stop\" and didn't."),
     ("The Black Rose in Washington DC attracts them.", "The Black Rose in Washington D C attracts them."),
     ("Joanna L. Krotz of Marketing Intelligence believes that.", "Joanna L Krotz of Marketing Intelligence believes that."),
 

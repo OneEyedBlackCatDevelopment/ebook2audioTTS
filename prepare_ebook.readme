@@ -177,6 +177,10 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
 7. Headings
    - Chapter titles must be real headings (h1, h2, h3 ...), also if the book uses styled paragraphs.
      Keep the class, so the look stays the same.
+   - Each heading is read once: if the book repeats a heading or its subtitle right after it as a
+     styled paragraph (Project Gutenberg often has a chapter block with the heading and then a visible
+     title block "V.<br/>Title" with the subtitle again), keep the real heading and remove the repeated
+     paragraphs. Last step: check that no heading or subtitle is read twice in a row.
    - Numbered chapter titles: "1. Title" -> "Kapitel 1. Title", "5.1. Title" -> "Kapitel 5.1. Title"
      (English books: "Chapter 1. Title"). Numbers with three or more levels are left out:
      "5.1.2. Title" -> "Title". Change the titles in the navigation (table of contents) the same way.

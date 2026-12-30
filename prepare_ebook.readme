@@ -148,6 +148,18 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
      Check each hit, because "I" is also the English word "I".
    - Abbreviations with more than one meaning: write them out as meant,
      "min. 5 min." -> "mindestens 5 Minuten", "Es dauert 5 min." -> "Es dauert 5 Minuten".
+   - Abbreviations the program could read wrong (German books): write them out, with the ending that
+     fits the sentence:
+     "s. Kap. 3" -> "siehe Kapitel 3", "s. S. 12" -> "siehe Seite 12", "s. Abb. 2" -> "siehe Abbildung 2",
+     "der sog. Effekt" -> "der sogenannte Effekt", "die sog. Methoden" -> "die sogenannten Methoden",
+     "griech." -> "griechisch" (with ending: "das griech. Wort" -> "das griechische Wort"),
+     "D. h." and "d. h." -> "Das heißt" / "das heißt" (also with a narrow or non-breaking space,
+     "D. h."), "z. B." -> "zum Beispiel", "v. Foerster" -> "von Foerster" ("v." before a name).
+   - Numbers with a point (German books): the program reads every "5.1" or "3.14" as "fünf Punkt eins"
+     / "drei Punkt vierzehn" (chapter, figure and table numbers like "Abb. 5.1"). Where the point is
+     meant as a German decimal comma, write the comma: "1.7 Kilo" -> "1,7 Kilo", "3.14" -> "3,14"
+     (read "drei Komma eins vier"). A formula is written as spoken: "0.05*10 = 0.5" ->
+     "0,05 mal 10 gleich 0,5".
    - Numbers used as labels in the middle of a sentence: write them as a person would say them,
      "(1. Zettel: A; 2. Zettel: B etc.)" -> "(erster Zettel: A, zweiter Zettel: B und so weiter)".
      Leave headings and list numbers at the start of a paragraph as they are.

@@ -769,7 +769,7 @@ def numbers_and_dates(t):
 
     # time, money, percent, degrees
     if de:
-        t.sub(r"\b(\d{1,2}):(\d{2})\s*Uhr\b", lambda m, b, a: ("ein" if m.group(1) == "1" else cardinal(m.group(1), lang, False))
+        t.sub(r"\b(\d{1,2})[:.](\d{2})\s*Uhr\b", lambda m, b, a: ("ein" if m.group(1) == "1" else cardinal(m.group(1), lang, False))
               + " Uhr" + ("" if m.group(2) == "00" else " " + cardinal(m.group(2), lang, False)))
         t.sub(r"\b1\s+Uhr\b", lambda m, b, a: "ein Uhr")
         t.sub(r"(\d+),(\d{2})\s*€|€\s*(\d+),(\d{2})", lambda m, b, a: (
@@ -912,7 +912,7 @@ def numbers_and_dates(t):
             if number == "1":
                 return ("eine " if gender == "f" else "ein ") + word
             return number_text(number, lang) + " " + PLURAL_DE.get(word, word)
-        t.sub(rf"(?:(?<![\d.,])(\d+(?:,\d+)?)\s*{D}\s*)?(\d+(?:,\d+)?)\s?(" + "|".join(re.escape(k) for k in keys)
+        t.sub(rf"(?:(?<![\d.,])(\d+(?:[.,]\d+)?)\s*{D}\s*)?(\d+(?:[.,]\d+)?)\s?(" + "|".join(re.escape(k) for k in keys)
               + r")(?![\wäöü²³])", unit_de)
     else:
         keys = sorted(UNITS_EN, key=len, reverse=True)
@@ -996,12 +996,15 @@ def decade_en(m):
 
 def number_text(number, lang, year_ok=False):
     """3,5 -> drei Komma fünf; 1,80 -> eins Komma achtzig (two decimals: one number, German only);
-    1.000 -> eintausend; 3.5 (en) -> three point five; 36.5 (de) -> sechsunddreißig Komma fünf."""
+    1.000 -> eintausend; 3.5 (en) -> three point five; 36.5 (de) -> sechsunddreißig Punkt fünf."""
     de = lang == "de"
     sep_dec, sep_th = ("," if de else "."), ("." if de else ",")
     if re.fullmatch(rf"\d{{1,3}}(?:{re.escape(sep_th)}\d{{3}})+", number):
         return cardinal(number.replace(sep_th, ""), lang, False)
-    if sep_dec in number or sep_th in number:          # 36.5 in a German book: the point is a decimal point
+    if de and "." in number:                          # German: a point is read as Punkt (5.1 -> fünf Punkt eins);
+        whole, dec = number.split(".", 1)            # a decimal comma meant as 3.14 is fixed in the preparation
+        return cardinal(whole, lang, False) + " Punkt " + cardinal(dec, lang, False)
+    if sep_dec in number or sep_th in number:
         whole, dec = re.split(r"[.,]", number, maxsplit=1)
         if de and len(dec) == 2 and dec[0] != "0":
             return cardinal(whole, lang, False) + " Komma " + cardinal(dec, lang, False)
@@ -1012,6 +1015,13 @@ def number_text(number, lang, year_ok=False):
 
 SENTENCE_END_OK = {"usw.", "etc.", "u. a.", "u. v. m.", "ff.", "ebd.", "v. Chr.", "n. Chr.", "u. ä.", "o. ä.",
                    "Anm.", "e.g.", "i.e."}        # not "vs.": it never ends a sentence ("Myopia vs. Hyperopia")
+
+
+def see_also(t):
+    """German: s. Kap. 3 / s. S. 12 / s. Abb. 2 -> siehe ... (before the numbers turn S. 12 into Seite zwölf)."""
+    if t.lang == "de":
+        t.sub(r"(?<![\w.])s\.\s?(?=(?:Kap\.|Kapitel|Abschn\.|Abschnitt|Abb\.|Abbildung|Tab\.|Tabelle|S\.|Seite)(?!\w))",
+              lambda m, b, a: "siehe ")
 
 
 def abbreviations(t):
@@ -1076,12 +1086,14 @@ def special_characters(t):
     t.sub(rf"\s+[{DASH}]\s+|(?<=[^\W\d])[–—](?=[^\W\d])", lambda m, b, a: ", ")
 
 
-SECTION_TRIGGER = re.compile(r"(?i)\b(Kapitel|Kap\.|Abschnitt|Abschn\.|Version|Teil|Punkt|Ziffer|Nr\.|Nummer|§)\s*$")
+UNIT_KEYS = "|".join(re.escape(k) for k in sorted(UNITS_DE, key=len, reverse=True))
+SECTION_TRIGGER = re.compile(r"(?i)\b(Kapitel|Kap\.|Abschnitt|Abschn\.|Abbildung|Abb\.|Tabelle|Tab\.|Version|Teil|Punkt|"
+                             r"Ziffer|Nr\.|Nummer|§)\s*$")
 
 
 def dotted_numbers(t, para_start):
     """German: 5.1.2. -> fünf Punkt eins Punkt zwei, 192.168.0.1 -> ... Punkt ... (not dates, not 1.000.000);
-    two parts (5.1.) only at the start of a paragraph or after Kapitel, Abschnitt, Version ..."""
+    5.1 and 3.14 -> Punkt everywhere (not 12.30 Uhr, not a date like "am 3.5." unless after Kapitel ...)."""
     if t.lang != "de":
         return
 
@@ -1093,8 +1105,11 @@ def dotted_numbers(t, para_start):
             return None                                              # 3.5.1998 / 3.5.98: date rule
         if len(parts) == 2:
             start = para_start and not before.strip()
-            if not (start or SECTION_TRIGGER.search(before)) or re.match(r"\s*(Uhr|h)\b", after):
-                return None
+            if re.match(r"\s*(Uhr|h)\b", after) or re.match(r"\s*(?:%|‰|(?:" + UNIT_KEYS + r")\b)", after):
+                return None                                          # 12.30 Uhr; 2.5 kg, 3.5 %: unit rules
+            date = after.startswith(".") and 1 <= int(parts[0]) <= 31 and 1 <= int(parts[1]) <= 12
+            if date and not (start or SECTION_TRIGGER.search(before)):
+                return None                                          # am 3.5. (date without year)
         return " Punkt ".join(number_text(p, "de") for p in parts)
     t.sub(r"(?<![\d.,])(\d+(?:\.\d+)+)(?=\.?(?:\s|$|[,;:!?)]))", convert)
 
@@ -1190,6 +1205,7 @@ def prepare(text, lang="de", para_start=False):
     if lang == "de":
         t.sub(r"\bW-LAN\b", lambda m, b, a: lists()["acronyms"].get("W-LAN", "weh-lahn"))
     digit_strings(t)
+    see_also(t)
     dotted_numbers(t, para_start)
     enumeration(t, para_start)
     numbers_and_dates(t)
@@ -1357,6 +1373,10 @@ TESTS_DE = [
     ("5.1.2. Gefühlsfrage", "fünf Punkt eins Punkt zwei. Gefühlsfrage", True),
     ("5.1. Offene Fragearten", "fünf Punkt eins. Offene Fragearten", True),
     ("Siehe Kapitel 5.1 und Abschnitt 9.10.", "Siehe Kapitel fünf Punkt eins und Abschnitt neun Punkt zehn."),
+    ("Abb. 5.1 zeigt den Wert 3.14.", "Abbildung fünf Punkt eins zeigt den Wert drei Punkt vierzehn."),
+    ("Der Wert 3,4 steht in Tab. 2.3.", "Der Wert drei Komma vier steht in Tabelle zwei Punkt drei."),
+    ("Mehr dazu s. Kap. 3 und s. S. 12.", "Mehr dazu siehe Kapitel drei und siehe Seite zwölf."),
+    ("Ein griech. Wort, um 12.30 Uhr, 2.5 kg.", "Ein griechisch Wort, um zwölf Uhr dreißig, zwei Punkt fünf Kilogramm."),
     ("Die IP-Adresse ist 192.168.0.1.", "Die Ei Pih-Adresse ist einhundertzweiundneunzig Punkt einhundertachtundsechzig Punkt null Punkt eins."),
     ("Das war am 3.5.1998.", "Das war am dritten fünften neunzehnhundertachtundneunzig."),
     ("Es kamen 1.000.000 Menschen.", "Es kamen eine Million Menschen."),

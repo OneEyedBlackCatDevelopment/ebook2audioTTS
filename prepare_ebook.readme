@@ -110,6 +110,8 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    - narrator and heading first, then every speaker that appears in the text.
    - male_1 is the narrator's voice and female_1 the heading voice: give characters male_2, male_3, ...
      and female_2, female_3, ... Main characters get their own number; minor characters may share one.
+   - A female first-person narrator ("ich" is a woman, a girl, a female animal) gets a female voice:
+     narrator=female_1; heading=male_1. The characters then get male_2, ... and female_2, ... as usual.
    - Every data-speaker name in the text must be in this table, written exactly the same way.
    - Use only slots (male_1, male_2, ..., female_1, female_2, ...), never real voice names such as
      alba or caro_davy. The program connects each slot to a voice of the engine and language.

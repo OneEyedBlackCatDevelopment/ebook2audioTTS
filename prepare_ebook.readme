@@ -121,6 +121,12 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
    speakers at the end.
 
 5. Small fixes for reading aloud (only these, change as little as possible):
+   - Quotation marks: every kind becomes the plain double quotation mark ", opening and closing:
+     „ “ ” ‚ ‘ » « › ‹ and single quotation marks ' used as quotation marks -> "
+     ("›Bitte,‹ sagte sie" -> "\"Bitte,\" sagte sie", "‚so‘" -> "\"so\""). The model reads some of
+     these characters as a sound (a short "k"). An apostrophe inside or at the end of a word stays
+     ("geht’s", "don’t", "the students’ books"). Do this after the speaker spans and the single-word
+     spans are set; the spans keep the quotation marks inside them.
    - Slash between words, with or without spaces around it: replace it with a space,
      "der/die Spielleiter" -> "der die Spielleiter", "Tag/Abend" -> "Tag Abend",
      "male/male" -> "male male", "Hunger / Thirst" -> "Hunger Thirst". Between parts of a list of

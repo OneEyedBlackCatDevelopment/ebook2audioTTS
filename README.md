@@ -17,6 +17,7 @@ neuen Chat: Struktur, Bedienung, Formate, getroffene Entscheidungen und bekannte
         install_kokoro.sh             Kokoro (ONNX) mit Deutsch -> tts-engine/kokoro/ (.venv + Modelle)
         tools/                        deutsche Kokoro-Stimmen: victoria umwandeln, martin/victoria mischen
             add_german_voice.sh, export_kokoro_onnx.py, blend_voices.sh, blend_kokoro.py
+            pocket_voice_test.sh          kurze Stimmprobe mit Pocket (Sprache, Stimme oder Aufnahme, Text)
     cleanup_old_paths.sh          löscht den alten Ordner ~/tts-engine nach dem Umzug (siehe Abschnitt 2)
     install_ebook2audio.sh        Pakete in jede installierte Engine (ebooklib, lameenc, num2words,
                                   Pillow, YouTube …), ffmpeg + Schriften, Befehle in ~/.bashrc
@@ -63,6 +64,13 @@ bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 50 --keep     # Mischstimmen
 bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 70 --keep
 bash ~/ebook2audio/tts-engine/tools/blend_voices.sh 95
 bash ~/ebook2audio/install_ebook2audio.sh             # nach Kokoro wiederholen
+```
+
+Kurze Stimmprobe mit Pocket (eingebaute Stimme oder eigene Aufnahme mit 10–20 s, ohne Musik und Hall);
+Ergebnis `<stimme>_<sprache>.wav` im aktuellen Ordner, `-o` für einen anderen Namen:
+```bash
+bash ~/ebook2audio/tts-engine/tools/pocket_voice_test.sh -l de -v alba "Das ist eine kurze Stimmprobe."
+bash ~/ebook2audio/tts-engine/tools/pocket_voice_test.sh -l en -v ~/stimmen/anna.wav -o probe.wav "This is a short test."
 ```
 
 Umzug von einer älteren Installation mit `~/tts-engine` (bis 14.12.2026):

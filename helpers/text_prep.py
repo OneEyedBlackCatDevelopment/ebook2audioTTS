@@ -183,14 +183,8 @@ class Text:
             text = re.sub(r"\s+", " ", text)
             if text.strip():
                 result.append((lang, text.strip() if not result else text))
-        return [(lang, no_inner_apostrophe(plain_quotes(re.sub(r"([(\[„])\s+", r"\1",
-                                                                re.sub(r"\s+([,.!?;:)\]])", r"\1", t))), lang).strip())
+        return [(lang, plain_quotes(re.sub(r"([(\[„])\s+", r"\1", re.sub(r"\s+([,.!?;:)\]])", r"\1", t))).strip())
                 for lang, t in result if t.strip()]
-
-
-def no_inner_apostrophe(text, lang):
-    """German: an apostrophe between two letters is not spoken (für's -> fürs, g'sagt -> gsagt)."""
-    return re.sub(r"(?<=[^\W\d_])['’](?=[^\W\d_])", "", text) if lang == "de" else text
 
 
 DOUBLE_QUOTES = "„“”»«›‹‚"          # always quotation marks
@@ -1250,8 +1244,7 @@ def show(segments, book_lang="de"):
 
 TESTS_DE = [
     ("›Du hast ihn losgelassen!‹ ›Bitte,‹ sagte die Linke.", "\"Du hast ihn losgelassen!\" \"Bitte,\" sagte die Linke."),
-    ("„So“ und ‚so‘ und »so« geht’s nicht.", "\"So\" und \"so\" und \"so\" gehts nicht."),
-    ("Für's Klo hab'n S' g'sagt.", "Fürs Klo habn S' gsagt."),
+    ("„So“ und ‚so‘ und »so« geht’s nicht.", "\"So\" und \"so\" und \"so\" geht’s nicht."),
     ("Er kam; sie ging.", "Er kam. sie ging."),
     ("Im Saal waren 1.000 Lampen.", "Im Saal waren eintausend Lampen."),
     ("Der Kurs beginnt um 14:30 Uhr.", "Der Kurs beginnt um vierzehn Uhr dreißig."),

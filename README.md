@@ -197,7 +197,7 @@ Warnungen (bei `--dry-run` und `--show-text` mit Beispiel, beim normalen Lauf ku
 | Sanskrit | nur mit IAST-Zeichen oder Devanagari (Oṃ maṇi padme hūṃ → om mani padme huhm); ohne Zeichen unverändert |
 | Chinesisch | Pinyin in deutscher Lautschreibung (觀音 → guanjin, 西藏 → chitsang) |
 | Adressen | ganze Adresse mit „Punkt“, „ät“, „Schrägstrich“ (ohne https://) |
-| Anführungszeichen | alle Arten → " („ “ ” » « › ‹ ‚ ‘ ’ '; manche liest das Modell sonst als Geräusch, wie ein kurzes „k“): „›Bitte,‹ sagte sie“ → "Bitte," sagte sie; Apostroph bleibt (geht’s, don’t, the students’ books) |
+| Anführungszeichen | alle Arten → " („ “ ” » « › ‹ ‚ ‘ ’ '; manche liest das Modell sonst als Geräusch, wie ein kurzes „k“): „›Bitte,‹ sagte sie“ → "Bitte," sagte sie; Apostroph bleibt im Englischen (don’t, the students’ books); im Deutschen fällt ein Apostroph zwischen zwei Buchstaben weg (für's → fürs, g'sagt → gsagt) |
 | Sonderzeichen | / \ # & * + ~ = § × ÷ ± < > ≈ → \|; „#3“ → Nummer drei; „~20“ → circa zwanzig; „Lehrer*innen“ → Lehrer innen; „und/oder“ → und oder |
 | Römische Zahlen | werden buchstabiert (Kurs XIII → Kurs Iks Ih Ih Ih); sinnvoll ausschreiben in der Vorarbeit (Prompt) |
 | Ziffer für Ziffer | ISBN (I S B N neun sieben acht, drei, …) und Telefonnummern mit „+“ (+43 676 1234567 → plus vier drei, sechs sieben sechs, …) |

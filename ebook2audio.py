@@ -600,8 +600,10 @@ def book_hints(chapters):
             bad += unknown_hints(text)
     if not counts.get("[slow]"):
         counts.pop("[slow]", None)
-    order = lambda k: (k == "[slow]", not k.startswith("speaker:"), k.split("_")[1] if "_" in k else "",
-                       int(k.split("_")[-1]) if k[-1].isdigit() else 0, k)
+    def order(k):                                     # speaker names may end with a digit (Frau1)
+        slot = re.search(r"_(male|female)_(\d+)$", k)
+        return (k == "[slow]", not k.startswith("speaker:"), slot.group(1) if slot else "",
+                int(slot.group(2)) if slot else 0, k)
     return dict(sorted(counts.items(), key=lambda item: order(item[0]))), speakers, bad
 
 

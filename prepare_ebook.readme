@@ -99,6 +99,11 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
      "Asker" / "Answerer" in English books. Terms of several words in quotation marks that nobody
      says ("genau nach Plan") stay without a span.
 
+   - Quotation marks must be recognised correctly: in German texts an apostrophe at the start of a word
+     (dialect elision: 'tschuldig'n, 's gibt, 'n Kopf) is removed, otherwise the program takes it
+     for an opening quotation mark: »'tschuldig'n S' schon« -> »tschuldig'n S' schon«.
+     (An apostrophe between two letters is dropped by the program itself: für's -> fürs.)
+
 2. Single words in quotation marks
    - A single word in quotation marks that is not spoken by a character (a term, a name, a word being
      talked about) gets a span with speed 0.85, including the quotation marks:

@@ -809,7 +809,9 @@ def read_book(path):
             if kind != "heading":
                 break
             leading.append(text)
-        chapter["name"] = " - ".join(leading) or chapter["toc_title"] or f"Section {number}"
+        # name of the chapter files, M4B chapters and video titles: the table of contents (the TTS version keeps the
+        # original titles there), the spoken heading only for a chapter without an entry
+        chapter["name"] = chapter["toc_title"] or " - ".join(leading) or f"Section {number}"
 
     return title, author, chapters
 

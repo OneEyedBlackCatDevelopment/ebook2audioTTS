@@ -154,6 +154,8 @@ Verhalten:
   Dauer, Text.
 - Dateien: `<Buch> - NNN - <Kapitel>[ (Part n)].mp3` (bzw. `.aac`, `.m4a`) + `.srt`; Nummern sind in
   Probelauf, Teilauswahl und Volllauf gleich.
+- Kapitelname (Dateiname, M4B-Kapitel, Videotitel): der Eintrag im Inhaltsverzeichnis des EPUBs, nur ohne
+  Eintrag die Überschrift. Die gesprochene Überschrift (mit Punkt, Lautschreibung) ändert den Namen nicht.
 - Illustrationen im M4B: sichtbar ab 10 s vor ihrer Stelle im Text bis 30 s danach. Wird gerade noch
   ein anderes Bild gezeigt, kommt das neue genau an seiner Stelle; ein neues Bild löst das vorige ab;
   am Kapitelende endet jedes Bild.

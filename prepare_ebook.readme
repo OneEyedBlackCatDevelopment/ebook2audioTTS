@@ -184,6 +184,9 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
 7. Headings
    - Chapter titles must be real headings (h1, h2, h3 ...), also if the book uses styled paragraphs.
      Keep the class, so the look stays the same.
+   - Table of contents (nav and NCX): keep the titles of the original (its spelling, no added full stop,
+     no respellings). The program takes the chapter names of the files, the M4B and the video from there;
+     only the heading in the text is adapted for reading aloud.
    - Each heading is read once: if the book repeats a heading or its subtitle right after it as a
      styled paragraph (Project Gutenberg often has a chapter block with the heading and then a visible
      title block "V.<br/>Title" with the subtitle again), keep the real heading and remove the repeated

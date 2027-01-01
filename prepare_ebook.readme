@@ -99,10 +99,12 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
      "Asker" / "Answerer" in English books. Terms of several words in quotation marks that nobody
      says ("genau nach Plan") stay without a span.
 
-   - Quotation marks must be recognised correctly: in German texts an apostrophe at the start of a word
-     (dialect elision: 'tschuldig'n, 's gibt, 'n Kopf) is removed, otherwise the program takes it
-     for an opening quotation mark: »'tschuldig'n S' schon« -> »tschuldig'n S' schon«.
-     (An apostrophe between two letters is dropped by the program itself: für's -> fürs.)
+   - Quotation marks must be recognised correctly: in German texts (not in foreign-language parts)
+     - an apostrophe at the start of a word (dialect elision: 'tschuldig'n, 's gibt, 'n Kopf) is removed,
+       otherwise the program takes it for an opening quotation mark,
+     - an apostrophe between two letters is removed (für's -> fürs, hab'n -> habn),
+     - a dialect S' (= Sie) is joined to the word before: »'tschuldig'n S' schon« -> »tschuldigns schon«,
+       »was trink'n S' denn« -> »was trinkns denn«.
 
 2. Single words in quotation marks
    - A single word in quotation marks that is not spoken by a character (a term, a name, a word being

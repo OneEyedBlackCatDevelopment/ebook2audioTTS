@@ -1059,6 +1059,8 @@ def single_letters(t):
     # initial with dot followed by more text (S. Müller -> Ess Müller), or a lone letter
     t.sub(r"(?<![\w@.])([A-Za-zÄÖÜäöü])(\.(?=\s+\S))", letter)
     t.sub(r"(?<![\w@.'’])([A-Za-zÄÖÜäöü])()(?![\w'’@])", letter)
+    if de:     # dialect "i" (ich) before an elided "'s" (i's glaub') -> ih's; Pocket may read a lone i as "ei"
+        t.sub(r"(?<![\w@.'’])([iI])(?=['’]s\b)", lambda m, b, a: "Ih" if m.group(1) == "I" else "ih")
 
 
 def special_characters(t):
@@ -1243,6 +1245,8 @@ def show(segments, book_lang="de"):
 # ---------------------------------------------------------------- self-test
 
 TESTS_DE = [
+    ("I hab mir denkt, i geh ham.", "Ih hab mir denkt, ih geh ham."),
+    ("Na, i's glaub', sagt er.", "Na, ih's glaub', sagt er."),
     ("›Du hast ihn losgelassen!‹ ›Bitte,‹ sagte die Linke.", "\"Du hast ihn losgelassen!\" \"Bitte,\" sagte die Linke."),
     ("„So“ und ‚so‘ und »so« geht’s nicht.", "\"So\" und \"so\" und \"so\" geht’s nicht."),
     ("Er kam; sie ging.", "Er kam. sie ging."),

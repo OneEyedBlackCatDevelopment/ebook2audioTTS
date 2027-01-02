@@ -162,6 +162,13 @@ after it, including legal notes, disclaimer and imprint. The book ends with its 
      "griech." -> "griechisch" (with ending: "das griech. Wort" -> "das griechische Wort"),
      "D. h." and "d. h." -> "Das heißt" / "das heißt" (also with a narrow or non-breaking space,
      "D. h."), "z. B." -> "zum Beispiel", "v. Foerster" -> "von Foerster" ("v." before a name).
+   - Figure references (only where they refer to pictures): "Abbild." and "Abb." -> "Abbildung",
+     "Fig." -> "Figur", "Taf." -> "Tafel": "(Abbild. Nr. 7)" -> "(Abbildung Nr. 7)", "Fig. 4 bis 11" ->
+     "Figur 4 bis 11".
+   - Picture and table captions that start with a number and a point before a capital letter
+     ("Abbildung 2. Vorhistorische Steinwaffen.", "Tafel 4. Porzellanvasen", also Figur, Bild, Tabelle):
+     the program reads "2." as an ordinal ("Abbildung zweite"). Write a colon instead of the point:
+     "Abbildung 2: Vorhistorische Steinwaffen." ("Kapitel 2." is read correctly.)
    - Numbers with a point (German books): the program reads every "5.1" or "3.14" as "fünf Punkt eins"
      / "drei Punkt vierzehn" (chapter, figure and table numbers like "Abb. 5.1"). Where the point is
      meant as a German decimal comma, write the comma: "1.7 Kilo" -> "1,7 Kilo", "3.14" -> "3,14"
